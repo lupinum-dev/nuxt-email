@@ -36,7 +36,7 @@ overrides:
   # Remove when no other package resolves a different tailwindcss version.
   tailwindcss: 4.3.3
   # Remove when unplugin and Nuxt resolve vite 8.2.4 or newer (GHSA-587h-7wmj-h5pm).
-  'vite@>=8.2.0 <8.2.4': 8.2.4
+  'vite@>=8.2.0 <8.2.4': 8.2.6
 
 allowBuilds:
   '@parcel/watcher': true
