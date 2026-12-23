@@ -17,11 +17,11 @@ overrides:
   '@simple-git/argv-parser': 2.0.1
   # Remove when every parent resolves brace-expansion 2.1.8 / 5.0.12 or newer (GHSA-q2hr-2g5m-vwhr).
   'brace-expansion@>=2.0.0 <3.0.0': 2.1.8
-  'brace-expansion@>=4.0.0 <6.0.0': 5.0.12
+  'brace-expansion@>=4.0.0 <6.0.0': 5.1.6
   # Remove when every parent resolves browserslist 4.28.7 or newer.
   browserslist: 4.28.7
   # Remove when every parent resolves esbuild 0.28.1 or newer.
-  esbuild: 0.28.1
+  esbuild: 0.28.2
   # Remove when satori requires fflate 0.7.5 or newer.
   'fflate@<0.7.5': 0.7.5
   # Remove when every parent resolves js-yaml 4.3.2 or newer.
@@ -36,7 +36,7 @@ overrides:
   # Remove when no other package resolves a different tailwindcss version.
   tailwindcss: 4.3.3
   # Remove when unplugin and Nuxt resolve vite 8.2.4 or newer (GHSA-587h-7wmj-h5pm).
-  'vite@>=8.2.0 <8.2.4': 8.2.4
+  'vite@>=8.2.0 <8.2.6': 8.2.6
 
 allowBuilds:
   '@parcel/watcher': true
@@ -44,3 +44,10 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
   vue-demi: true
+
+auditConfig:
+  ignoreGhsas:
+    # No fixed domutils 3.x, and html-to-text and htmlparser2 10 need 3.x. The advisories are in removeSubsets() and
+    # getFeed(); this package calls only convert() and parseDocument(), which use neither. Recheck 2027-01-31.
+    - GHSA-42h4-gpjh-8xhf
+    - GHSA-67qx-9g9r-35qr
