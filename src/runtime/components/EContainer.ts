@@ -1,22 +1,42 @@
-import type { DefineComponent, TableHTMLAttributes } from 'vue'
-import { defineComponent, h } from 'vue'
+import type { DefineComponent, InjectionKey, TableHTMLAttributes } from 'vue'
+import { createCommentVNode, defineComponent, h, inject, provide } from 'vue'
 import type { SafeEmailAttributes } from './attributes'
 import { layoutTable, useCellClasses } from './layout-table'
+import { normalizeEmailStyle } from './style'
 
 export type EContainerProps = Omit<
   SafeEmailAttributes<TableHTMLAttributes>,
   'border' | 'cellpadding' | 'cellspacing' | 'role'
 >
 
+const DEFAULT_MAX_WIDTH = '37.5em'
+const ROOT_FONT_SIZE = 16
+const OUTER_WIDTH: InjectionKey<number> = Symbol('nuxt-email-container-width')
+
+/** The maximum width in pixels; `undefined` for a value without a fixed width, such as `90%`. */
+function fixedWidth(maxWidth: unknown): number | undefined {
+  const match = /^(\d+(?:\.\d+)?|\.\d+)(px|r?em)(?:\s*!important)?$/i.exec(String(maxWidth).trim())
+  if (match === null) return undefined
+  const width = Math.round(Number(match[1]) * (match[2]!.toLowerCase() === 'px' ? 1 : ROOT_FONT_SIZE))
+  return width > 0 ? width : undefined
+}
+
 export const EContainer = defineComponent({
   name: 'EContainer',
   inheritAttrs: false,
   setup(_props, { attrs, slots }) {
     const cellClasses = useCellClasses()
+    const outerWidth = inject(OUTER_WIDTH, Infinity)
+    const width = fixedWidth(normalizeEmailStyle(attrs.style)?.maxWidth ?? DEFAULT_MAX_WIDTH)
+    // A container that is not narrower than the one around it already has its limit; a second
+    // fixed width would push the padding or the column around it open.
+    const outlookWidth = width !== undefined && width < outerWidth ? width : undefined
+    if (outlookWidth !== undefined) provide(OUTER_WIDTH, outlookWidth)
+
     return () => {
       const { attributes, tableStyle, cell: cellAttributes } = layoutTable('EContainer', attrs, cellClasses)
 
-      return h('table', {
+      const table = h('table', {
         align: 'center',
         width: '100%',
         ...attributes,
@@ -24,7 +44,7 @@ export const EContainer = defineComponent({
         cellpadding: '0',
         cellspacing: '0',
         role: 'presentation',
-        style: { maxWidth: '37.5em', ...tableStyle },
+        style: { maxWidth: DEFAULT_MAX_WIDTH, ...tableStyle },
       }, [
         h('tbody', [
           h('tr', { style: { width: '100%' } }, [
@@ -32,6 +52,16 @@ export const EContainer = defineComponent({
           ]),
         ]),
       ])
+      if (outlookWidth === undefined) return table
+
+      // Outlook on Windows ignores `max-width`, so a table that only Outlook reads sets the width.
+      // Vue does not escape comment text: only known `align` values may go into it.
+      const align = attributes.align === 'left' || attributes.align === 'right' ? attributes.align : 'center'
+      return [
+        createCommentVNode(`[if mso]><table align="${align}" width="${outlookWidth}" border="0" cellpadding="0" cellspacing="0" role="presentation"><tr><td><![endif]`),
+        table,
+        createCommentVNode('[if mso]></td></tr></table><![endif]'),
+      ]
     }
   },
 }) as DefineComponent<EContainerProps>
