@@ -1,10 +1,12 @@
-import { describe, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import type { PortedCase, PortedErrorCase } from './ported'
 import { expectPortedCase, renderPortedCases, renderPortedErrors } from './ported'
 
 const presentation = 'align="center" width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation"'
 const fixed = '; border, cellpadding, cellspacing, and role are fixed to preserve the email-client-safe table layout'
 const components = ['EContainer', 'ESection', 'ERow'] as const
+
+const ghostTable = (width: number, align = 'center') => `<!--[if mso]><table align="${align}" width="${width}" border="0" cellpadding="0" cellspacing="0" role="presentation"><tr><td><![endif]-->`
 
 const paddingMoves: [string, string, string, string][] = [
   ['object', ':style="{ padding: \'16px\', backgroundColor: \'red\' }"', 'padding:16px;', 'background-color:red;'],
@@ -56,6 +58,24 @@ const cases: PortedCase[] = [
   })),
 ]
 
+// Outlook on Windows ignores `max-width`; a table that only Outlook reads sets the width there.
+const outlookCases: [name: string, body: string, tables: string[]][] = [
+  ['default', '<EContainer>Content</EContainer>', [ghostTable(600)]],
+  ['pixels', '<EContainer class="max-w-xl" align="left">Content</EContainer>', [ghostTable(576, 'left')]],
+  ['rem', '<EContainer :style="{ maxWidth: \'30rem\' }">Content</EContainer>', [ghostTable(480)]],
+  // A percentage gives no fixed width.
+  ['percent', '<EContainer :style="{ maxWidth: \'90%\' }">Content</EContainer>', []],
+  // A second fixed width could be wider than the space inside the outer padding and push the outer table open.
+  ['nested-padded', '<EContainer :style="{ padding: \'100px\' }"><EContainer class="max-w-[500px]">Content</EContainer></EContainer>', [ghostTable(600)]],
+  ['nested-in-own-width', '<EContainer width="300"><EContainer>Content</EContainer></EContainer>', []],
+  ['nested-in-full-width', '<EContainer :style="{ maxWidth: \'100%\' }"><EContainer>Content</EContainer></EContainer>', [ghostTable(600)]],
+  // Outlook reads these widths itself; 50% of a 600px table would be too narrow.
+  ['width-attribute', '<EContainer width="50%">Content</EContainer>', []],
+  ['width-style', '<EContainer :style="{ width: \'50%\' }">Content</EContainer>', []],
+  // Vue does not escape text inside a comment.
+  ['unsafe-align', '<EContainer :align="unsafe">Content</EContainer>', [ghostTable(600)]],
+]
+
 const errors: PortedErrorCase[] = components.flatMap(component => [
   ...([['border', ':border="9"'], ['cellpadding', ':cellpadding="9"'], ['cellspacing', ':cellspacing="9"'], ['role', 'role="grid"']] as const)
     .map<PortedErrorCase>(([attribute, source]) => ({
@@ -71,11 +91,22 @@ const errors: PortedErrorCase[] = components.flatMap(component => [
 ])
 
 const rendered = renderPortedCases('layout', cases)
+const outlook = renderPortedCases('layout-outlook', outlookCases.map(([name, body]) => ({
+  name,
+  body,
+  script: name === 'unsafe-align' ? 'const unsafe = \'"><b>\' as string as \'left\'' : undefined,
+})))
 const renderError = renderPortedErrors('layout', errors)
 
 describe('table layout on the build-time path', () => {
   it.each(cases.map(entry => [entry.name, entry] as const))('%s', async (_name, entry) => {
     await expectPortedCase('layout', entry, rendered)
+  })
+
+  it.each(outlookCases)('gives Outlook a fixed container width: %s', (name, _body, tables) => {
+    const { html } = outlook.get(name)!.email
+    expect(html.match(/<!--\[if mso\]><table.*?-->/g) ?? []).toEqual(tables)
+    expect(html.split('<!--[if mso]></td></tr></table><![endif]-->')).toHaveLength(tables.length + 1)
   })
 
   it.each(errors.map(entry => [entry.name, entry] as const))('rejects %s', async (_name, entry) => {

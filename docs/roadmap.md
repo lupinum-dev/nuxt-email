@@ -1,6 +1,6 @@
 # Nuxt Email future roadmap
 
-This is the canonical backlog for features that may follow `1.0.0`. It is intentionally a decision record, not a promise or release schedule. The `1.0.0-beta.2` contract is feature-frozen; the current release contract remains defined by the README, component documentation, golden files, and [`v1.0-readiness.md`](./release/v1.0-readiness.md).
+This is the canonical backlog for features that may follow `1.0.0`. It is intentionally a decision record, not a promise or release schedule. The `1.0.0-beta.2` contract is feature-frozen; the current release contract remains defined by the README, component documentation, golden files, and [the release checklist](./release/client-qa-checklist.md).
 
 ## Product boundary
 

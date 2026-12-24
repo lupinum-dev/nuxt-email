@@ -167,16 +167,18 @@ export function renderMarkdown(
     const thead = `<thead${styleThead ? ` style="${styleThead}"` : ''}>\n${theadRow}</thead>`
     const tbody = `<tbody${styleTbody ? ` style="${styleTbody}"` : ''}>${tbodyRows}</tbody>`
 
-    return `<table role="presentation"${styleTable ? ` style="${styleTable}"` : ''}>\n${thead}\n${tbody}</table>\n`
+    // A data table, not a layout table, so it has no `role="presentation"`.
+    return `<table${styleTable ? ` style="${styleTable}"` : ''}>\n${thead}\n${tbody}</table>\n`
   }
 
   renderer.tablecell = ({ tokens, align, header }) => {
     const text = renderer.parser.parseInline(tokens)
     const type = header ? 'th' : 'td'
+    const openTag = header ? 'th scope="col"' : 'td'
     const cellStyle = styleAttribute(header ? finalStyles.th : finalStyles.td)
     const tag = align
-      ? `<${type} align="${align}"${cellStyle}>`
-      : `<${type}${cellStyle}>`
+      ? `<${openTag} align="${align}"${cellStyle}>`
+      : `<${openTag}${cellStyle}>`
     return `${tag}${text}</${type}>\n`
   }
 

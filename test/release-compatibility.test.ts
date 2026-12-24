@@ -5,32 +5,29 @@ import { expect, test } from 'vitest'
 import { consumerFrameworkVersions, installedFrameworkVersions } from '../scripts/test-packed'
 
 const source = {
-  peerDependencies: { nuxt: '>=4.1.0 <5', vue: '^3.2.0' },
+  peerDependencies: { nuxt: '>=4.1.0 <5', typescript: '~5.1.0 || ~6.2.0', vue: '^3.2.0' },
   devDependencies: { nuxt: '4.2.1', vue: '3.5.2' },
 }
 
 test('consumer endpoints follow the public floors and current development versions', () => {
   expect(consumerFrameworkVersions(source)).toEqual([
-    { nuxt: '4.1.0', vue: '3.2.0' },
-    { nuxt: '4.2.1', vue: '3.5.2' },
+    { nuxt: '4.1.0', typescript: '5.1.0', vue: '3.2.0' },
+    { nuxt: '4.2.1', typescript: '6.2.0', vue: '3.5.2' },
   ])
-  expect(consumerFrameworkVersions({
-    ...source,
-    devDependencies: { nuxt: '4.1.0', vue: '3.2.0' },
-  })).toHaveLength(1)
 })
 
 test('unsupported and incompatible version declarations fail instead of guessing coverage', () => {
   expect(() => consumerFrameworkVersions({ ...source, peerDependencies: { ...source.peerDependencies, nuxt: '>=4.1.0' } })).toThrow('bounded Nuxt range')
   expect(() => consumerFrameworkVersions({ ...source, peerDependencies: { ...source.peerDependencies, vue: '>=3' } })).toThrow('caret Vue range')
+  expect(() => consumerFrameworkVersions({ ...source, peerDependencies: { ...source.peerDependencies, typescript: '>=5' } })).toThrow('two tilde versions')
   expect(() => consumerFrameworkVersions({ ...source, devDependencies: { ...source.devDependencies, vue: '^3.5.2' } })).toThrow('Pin the development Vue')
   expect(() => consumerFrameworkVersions({ ...source, devDependencies: { ...source.devDependencies, nuxt: '5.0.0' } })).toThrow('satisfy its public peer range')
   expect(() => consumerFrameworkVersions({ ...source, devDependencies: { ...source.devDependencies, vue: '3.1.9' } })).toThrow('satisfy its public peer range')
 })
 
-test('installed framework manifests must match both requested versions', async () => {
+test('installed framework manifests must match the requested versions', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'nuxt-email-installed-'))
-  const expected = { nuxt: '4.1.0', vue: '3.2.0' }
+  const expected = { nuxt: '4.1.0', typescript: '5.1.0', vue: '3.2.0' }
   try {
     for (const [name, version] of Object.entries(expected)) {
       const path = join(directory, 'node_modules', name)

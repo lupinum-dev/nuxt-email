@@ -16,6 +16,19 @@ export function proveEmailTypes(): void {
     optionalNote: 'Optional props remain optional.',
   })
 
+  // A template without required props needs no props argument.
+  void renderEmail('server-auto-import')
+  void renderEmail('server-auto-import', {})
+
+  // @ts-expect-error a template without props rejects any prop
+  void renderEmail('server-auto-import', { unregistered: true })
+
+  // @ts-expect-error a template with required props needs the props argument
+  void renderEmail('transactional')
+
+  // @ts-expect-error a choice between templates with required props needs the props argument too
+  void renderEmail('transactional' as 'transactional' | 'account/reset-password')
+
   // @ts-expect-error unknown template names are rejected
   void renderEmail('TransactionalEmail', {})
 

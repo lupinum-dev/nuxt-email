@@ -71,6 +71,7 @@ interface FreshConsumerResult {
   packageResolution: string
   run: number
   nuxtVersion: string
+  typescriptVersion: string
   vueVersion: string
   nuxtVueVersion: string
   textBytes: number
@@ -102,6 +103,7 @@ function invariant(condition: unknown, message: string): asserts condition {
 
 interface FrameworkVersions {
   nuxt: string
+  typescript: string
   vue: string
 }
 
@@ -110,27 +112,30 @@ export function consumerFrameworkVersions(source: PackageManifest): FrameworkVer
   const vue = source.peerDependencies?.vue?.match(/^\^(\d+\.\d+\.\d+)$/)
   invariant(nuxt && vue, 'Consumer trials require a bounded Nuxt range and caret Vue range with exact stable floors')
   invariant(Number(nuxt[2]) === Number(nuxt[1]!.split('.')[0]) + 1, 'Consumer trials require a single Nuxt major')
-  const minimum = { nuxt: nuxt[1]!, vue: vue[1]! }
+  const typescript = source.peerDependencies?.typescript?.match(/^~(\d+\.\d+\.\d+) \|\| ~(\d+\.\d+\.\d+)$/)
+  invariant(typescript, 'Consumer trials require a TypeScript range of two tilde versions, the oldest first')
+  const minimum = { nuxt: nuxt[1]!, typescript: typescript[1]!, vue: vue[1]! }
   const currentNuxt = source.devDependencies?.nuxt
   const currentVue = source.devDependencies?.vue
   invariant(typeof currentNuxt === 'string' && /^\d+\.\d+\.\d+$/.test(currentNuxt), 'Pin the development Nuxt version for consumer trials')
   invariant(typeof currentVue === 'string' && /^\d+\.\d+\.\d+$/.test(currentVue), 'Pin the development Vue version for consumer trials')
-  const current = { nuxt: currentNuxt, vue: currentVue }
+  const current = { nuxt: currentNuxt, typescript: typescript[2]!, vue: currentVue }
   for (const framework of ['nuxt', 'vue'] as const) {
     const floor = minimum[framework].split('.').map(Number)
     const version = current[framework].split('.').map(Number)
     const atLeastFloor = version[1]! > floor[1]! || (version[1] === floor[1] && version[2]! >= floor[2]!)
     invariant(version[0] === floor[0] && atLeastFloor, `Development ${framework} must satisfy its public peer range`)
   }
-  return current.nuxt === minimum.nuxt && current.vue === minimum.vue ? [minimum] : [minimum, current]
+  return [minimum, current]
 }
 
 export async function installedFrameworkVersions(directory: string, expected: FrameworkVersions): Promise<FrameworkVersions> {
   const installed = {
     nuxt: await readJson<{ version?: unknown }>(join(directory, 'node_modules/nuxt/package.json')),
+    typescript: await readJson<{ version?: unknown }>(join(directory, 'node_modules/typescript/package.json')),
     vue: await readJson<{ version?: unknown }>(join(directory, 'node_modules/vue/package.json')),
   }
-  for (const framework of ['nuxt', 'vue'] as const) {
+  for (const framework of ['nuxt', 'typescript', 'vue'] as const) {
     invariant(installed[framework].version === expected[framework], `Fresh consumer installed ${framework} ${String(installed[framework].version)} instead of ${expected[framework]}`)
   }
   return expected
@@ -275,7 +280,7 @@ function assertPackedMetadata(source: PackageManifest, packed: PackageManifest):
   invariant(typeof packed.dependencies?.h3 === 'string', 'Packed preview handlers import h3, so h3 must be a direct runtime dependency')
   invariant(packed.peerDependencies?.nuxt === source.peerDependencies?.nuxt, 'Packed Nuxt peer range differs from package.json')
   invariant(packed.peerDependencies?.vue === source.peerDependencies?.vue, 'Packed Vue peer range differs from package.json')
-  for (const name of ['typescript', 'vue-tsc']) {
+  for (const name of ['typescript', 'vue-tsc', '@shikijs/core', '@shikijs/engine-javascript', '@shikijs/langs', '@shikijs/themes']) {
     invariant(packed.peerDependenciesMeta?.[name]?.optional === true, `Packed ${name} must be an optional peer dependency`)
     invariant(packed.dependencies?.[name] === undefined, `Packed ${name} must not be a runtime dependency`)
   }
@@ -371,8 +376,14 @@ renderEmail('welcome', { name: 'Ada', destination: 'url', items: [42] })
 // @ts-expect-error closed template registry
 renderEmail('missing', {})
 `)
+  // TypeScript 6 rejects file arguments in a directory that has a tsconfig.json.
+  const checkConfig = join(consumerDirectory, 'standalone-types.json')
+  await writeFile(checkConfig, JSON.stringify({
+    compilerOptions: { noEmit: true, strict: true, skipLibCheck: true, target: 'ES2022', module: 'NodeNext', moduleResolution: 'NodeNext' },
+    files: [check],
+  }))
   const packageRequire = createRequire(join(installedPackageRoot, 'package.json'))
-  await run(process.execPath, [packageRequire.resolve('typescript/bin/tsc'), '--noEmit', '--strict', '--skipLibCheck', '--target', 'ES2022', '--module', 'NodeNext', '--moduleResolution', 'NodeNext', check], consumerDirectory)
+  await run(process.execPath, [packageRequire.resolve('typescript/bin/tsc'), '-p', checkConfig], consumerDirectory)
   const module = await readFile(join(consumerDirectory, 'generated-emails/index.mjs'), 'utf8')
   invariant(!/NUXT_EMAIL_STANDALONE_FIXTURE_SECRET|vue-tsc|compiler-sfc|\/testing/.test(module), 'Standalone runtime contains build-only or preview code')
 }
@@ -397,14 +408,14 @@ async function verifyFreshConsumer(
   const consumerManifestPath = join(consumerDirectory, 'package.json')
   const consumerManifest = await readJson<PackageManifest & { dependencies: Record<string, string> }>(consumerManifestPath)
   invariant(consumerManifest.dependencies['@lupinum/nuxt-email'] === 'file:__NUXT_EMAIL_TARBALL__', 'Fresh-install fixture lost its tarball placeholder')
-  invariant(consumerManifest.dependencies.nuxt === '__NUXT_VERSION__' && consumerManifest.dependencies.vue === '__VUE_VERSION__', 'Fresh-install fixtures must derive framework versions from package.json')
+  invariant(consumerManifest.dependencies.nuxt === '__NUXT_VERSION__' && consumerManifest.dependencies.typescript === '__TYPESCRIPT_VERSION__' && consumerManifest.dependencies.vue === '__VUE_VERSION__', 'Fresh-install fixtures must derive framework versions from package.json')
   Object.assign(consumerManifest.dependencies, frameworks)
   // Consumers live outside the repository, so Corepack would otherwise pick its newest pnpm.
   consumerManifest.packageManager = packageManager
   consumerManifest.dependencies['@lupinum/nuxt-email'] = `file:${relative(consumerDirectory, tarballPath).replaceAll('\\', '/')}`
   await writeFile(consumerManifestPath, `${JSON.stringify(consumerManifest, null, 2)}\n`, 'utf8')
 
-  process.stdout.write(`\n=== Fresh consumer: ${variant}, Nuxt ${frameworks.nuxt}, Vue ${frameworks.vue} ===\n`)
+  process.stdout.write(`\n=== Fresh consumer: ${variant}, Nuxt ${frameworks.nuxt}, Vue ${frameworks.vue}, TypeScript ${frameworks.typescript} ===\n`)
   const installStartedAt = performance.now()
   const installArguments = [
     'install',
@@ -421,6 +432,20 @@ async function verifyFreshConsumer(
   const installedPackageRoot = await realpath(join(consumerDirectory, 'node_modules/@lupinum/nuxt-email'))
   invariant(isInside(temporaryRoot, installedPackageRoot), `Fresh install resolved @lupinum/nuxt-email outside its temporary app: ${installedPackageRoot}`)
   invariant(!isInside(packageRoot, installedPackageRoot), 'Fresh install resolved @lupinum/nuxt-email from the source checkout')
+  // Shiki is an optional peer dependency: only the consumer that sets `codeBlock` installs it.
+  // Resolved from the installed package, as its own imports are: pnpm also hoists the dependencies of
+  // other packages to a place that the package can reach.
+  const installedRequire = createRequire(join(installedPackageRoot, 'package.json'))
+  const shikiResolves = ['@shikijs/core', '@shikijs/langs'].map((name) => {
+    try {
+      installedRequire.resolve(name)
+      return true
+    }
+    catch {
+      return false
+    }
+  })
+  invariant(shikiResolves.every(resolves => resolves === (variant === 'code-block')), `The ${variant} consumer ${variant === 'code-block' ? 'cannot resolve' : 'can resolve'} a Shiki package from the installed package`)
   invariant(!(await collectFiles(installedPackageRoot)).some(path => relative(installedPackageRoot, path).startsWith('src/')), 'Installed package contains source files')
 
   const installedManifest = await readJson<PackageManifest>(join(installedPackageRoot, 'package.json'))
@@ -494,6 +519,9 @@ async function verifyFreshConsumer(
   if (variant === 'code-block') {
     const tests = await run('pnpm', ['exec', 'vitest', 'run'], consumerDirectory)
     timingsMilliseconds.tests = tests.durationMilliseconds
+    // The testing guide tells users to check typed tests with this configuration.
+    const testTypes = await run('pnpm', ['exec', 'vue-tsc', '--noEmit', '-p', 'test/tsconfig.json'], consumerDirectory)
+    timingsMilliseconds.testTypes = testTypes.durationMilliseconds
   }
   const serverTypes = await run('pnpm', [
     'exec',
@@ -640,6 +668,7 @@ async function verifyFreshConsumer(
     packageResolution: relative(consumerDirectory, installedPackageRoot).replaceAll('\\', '/'),
     run: runNumber,
     nuxtVersion: installedFrameworks.nuxt,
+    typescriptVersion: installedFrameworks.typescript,
     vueVersion: installedFrameworks.vue,
     nuxtVueVersion: nuxtVue.version,
     textBytes: Buffer.byteLength(rendered.first.text),
@@ -795,10 +824,10 @@ async function testPackedPackage(): Promise<void> {
             frameworks,
             sourceManifest.packageManager,
           ))
-          process.stdout.write(`  ${variant} consumer passed: Nuxt ${frameworks.nuxt}, Vue ${frameworks.vue}\n`)
+          process.stdout.write(`  ${variant} consumer passed: Nuxt ${frameworks.nuxt}, Vue ${frameworks.vue}, TypeScript ${frameworks.typescript}\n`)
         }
         catch (error) {
-          const failure = new Error(`${variant} consumer failed: Nuxt ${frameworks.nuxt}, Vue ${frameworks.vue}`, { cause: error })
+          const failure = new Error(`${variant} consumer failed: Nuxt ${frameworks.nuxt}, Vue ${frameworks.vue}, TypeScript ${frameworks.typescript}`, { cause: error })
           consumerFailures.push(failure)
           process.stderr.write(`${failure.message}\n${error instanceof Error ? error.message : String(error)}\n`)
         }
@@ -827,6 +856,7 @@ async function testPackedPackage(): Promise<void> {
         run: consumer.run,
         variant: consumer.variant,
         nuxt: consumer.nuxtVersion,
+        typescript: consumer.typescriptVersion,
         vue: consumer.vueVersion,
         nuxtInternalVue: consumer.nuxtVueVersion,
         isolatedResolution: {
