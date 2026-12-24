@@ -5,10 +5,12 @@
  * and a dark-mode (`dark:`) variant, an MSO-padded EButton, a
  * Section/Row/Column table layout, EMarkdown with a heading, and two links whose
  * underline comes from the `underline` and `no-underline` classes.
+ * `headTags` adds the `viewport` and `color-scheme` tags, to compare a client with and without them.
  */
 defineProps<{
   firstName: string
   dashboardUrl: string
+  headTags?: boolean
 }>()
 
 const markdown = [
@@ -25,12 +27,19 @@ const markdown = [
 
 <template>
   <EEmail
-    :subject="`Proof kit — every client-risk area (${firstName})`"
+    :subject="`Proof kit — every client-risk area (${firstName})${headTags ? ' with head tags' : ''}`"
     lang="en"
     :preview="`${firstName}, your proof batch is ready to inspect.`"
     :style="{ backgroundColor: '#f3f5f4', fontFamily: 'Arial,sans-serif', padding: '32px 16px' }"
   >
     <template #head>
+      <!-- An empty list renders nothing; a false v-if would leave a comment in the head. -->
+      <meta
+        v-for="(content, name) in headTags ? { 'viewport': 'width=device-width, initial-scale=1', 'color-scheme': 'light dark' } : {}"
+        :key="name"
+        :name="name"
+        :content="content"
+      >
       <EFont
         font-family="Inter"
         :fallback-font-family="['Helvetica', 'sans-serif']"

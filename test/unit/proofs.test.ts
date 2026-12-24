@@ -92,8 +92,13 @@ describe('generateProofs', () => {
     await rm(outDir, { recursive: true, force: true })
   })
 
-  it('renders the proof-kit email', () => {
-    expect(manifest.proofs.map(proof => proof.name)).toEqual(['proof-kit'])
+  it('renders the proof-kit email in both variants', async () => {
+    expect(manifest.proofs.map(proof => proof.name)).toEqual(['proof-kit', 'proof-kit-head-tags'])
+    // The two variants must differ in the subject and the two tags only, or the client comparison proves nothing.
+    const [plain, tagged] = await Promise.all(manifest.proofs.map(proof => readFile(join(outDir, proof.html), 'utf8')))
+    const tags = '<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark">'
+    expect(tagged).toContain(tags)
+    expect(tagged!.replace(tags, '')).toBe(plain)
     expect(manifest.from).toBe('proofs@example.invalid')
     expect(manifest.to).toBe('proofs@example.invalid')
   })
