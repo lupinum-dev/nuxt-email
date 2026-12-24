@@ -64,7 +64,12 @@ const cases: PortedCase[] = [
     golden: false,
   }),
   markdown('table-styles', '| Header |\n| --- |\n| Cell |', ':markdown-custom-styles="{ th: { color: \'red\' }, td: { color: \'blue\' } }"', {
-    contains: ['<th style="color:red">Header</th>', '<td style="color:blue">Cell</td>'],
+    contains: ['<th scope="col" style="color:red">Header</th>', '<td style="color:blue">Cell</td>'],
+    golden: false,
+  }),
+  // A Markdown table holds data: `role="presentation"` would hide its rows and headers from screen readers.
+  markdown('table-semantics', '| Item | Price |\n| --- | ---: |\n| Seat | 12 |', '', {
+    contains: ['<div><table>\n<thead>', '<th scope="col">Item</th>', '<th scope="col" align="right">Price</th>', '<td align="right">12</td>'],
     golden: false,
   }),
   markdown('links-escaping', lines(
