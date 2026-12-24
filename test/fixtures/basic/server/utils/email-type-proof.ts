@@ -26,6 +26,9 @@ export function proveEmailTypes(): void {
   // @ts-expect-error a template with required props needs the props argument
   void renderEmail('transactional')
 
+  // @ts-expect-error a choice between templates with required props needs the props argument too
+  void renderEmail('transactional' as 'transactional' | 'account/reset-password')
+
   // @ts-expect-error unknown template names are rejected
   void renderEmail('TransactionalEmail', {})
 
