@@ -94,7 +94,7 @@ export default {
         {
           title: { en: 'Outlook-safe primitives' },
           description: {
-            en: 'Eighteen built-in E* components handle email structure and styling; configured applications can add syntax-highlighted ECodeBlock.',
+            en: 'Fourteen built-in E* components handle email structure and styling, from buttons and columns to Markdown.',
           },
           icon: 'lucide:mail-check',
         },
