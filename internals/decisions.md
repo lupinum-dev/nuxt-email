@@ -41,6 +41,8 @@ when a decision changes; git keeps the history.
   `@lupinum/nuxt-email/build` needs them, to emit template declarations; Nuxt applications already have them,
   and other users should not install a compiler they never run. `/build` fails with an install hint when
   they are missing.
+  The range is `~5.9.3 || ~6.0.3`, and the packed consumers test both ends. TypeScript 7 stays out: its main
+  entry has no compiler API, which `vue-tsc`, `@vue/compiler-sfc` and `src/build.ts` need.
 - **D10 (2026-11-12): Runtime dependencies use caret ranges at the locked version, except `tailwindcss` (D5).**
   — Exact pins blocked users from deduplicating patch releases; the lockfile still fixes what CI tests.
 - **D11 (2026-11-22): Generated CSS uses `px`, hex and `rgba()`, and Lightning CSS does the standard CSS
