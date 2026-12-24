@@ -102,13 +102,14 @@ function invariant(condition: unknown, message: string): asserts condition {
 }
 
 interface FrameworkVersions {
+  nitro?: string
   nuxt: string
   typescript: string
   vue: string
 }
 
 export function consumerFrameworkVersions(source: PackageManifest): FrameworkVersions[] {
-  const nuxt = source.peerDependencies?.nuxt?.match(/^>=(\d+\.\d+\.\d+) <(\d+)$/)
+  const nuxt = source.peerDependencies?.nuxt?.match(/^>=(\d+\.\d+\.\d+) <(\d+)( \|\| \^5\.0\.0-0)?$/)
   const vue = source.peerDependencies?.vue?.match(/^\^(\d+\.\d+\.\d+)$/)
   invariant(nuxt && vue, 'Consumer trials require a bounded Nuxt range and caret Vue range with exact stable floors')
   invariant(Number(nuxt[2]) === Number(nuxt[1]!.split('.')[0]) + 1, 'Consumer trials require a single Nuxt major')
@@ -126,7 +127,9 @@ export function consumerFrameworkVersions(source: PackageManifest): FrameworkVer
     const atLeastFloor = version[1]! > floor[1]! || (version[1] === floor[1] && version[2]! >= floor[2]!)
     invariant(version[0] === floor[0] && atLeastFloor, `Development ${framework} must satisfy its public peer range`)
   }
-  return [minimum, current]
+  if (!nuxt[3]) return [minimum, current]
+  // Nuxt 5 is a preview: one pinned alpha, moved by hand. It leaves the server engine to the app.
+  return [minimum, current, { ...current, nitro: '3.0.261221-rc', nuxt: '5.0.0-alpha.0' }]
 }
 
 export async function installedFrameworkVersions(directory: string, expected: FrameworkVersions): Promise<FrameworkVersions> {
@@ -415,6 +418,12 @@ async function verifyFreshConsumer(
   consumerManifest.dependencies['@lupinum/nuxt-email'] = `file:${relative(consumerDirectory, tarballPath).replaceAll('\\', '/')}`
   await writeFile(consumerManifestPath, `${JSON.stringify(consumerManifest, null, 2)}\n`, 'utf8')
 
+  if (frameworks.nitro) {
+    // Nuxt 5 does not auto-import the h3 helpers in server routes.
+    const routePath = join(consumerDirectory, 'server/api/email.get.ts')
+    await writeFile(routePath, `import { defineEventHandler } from 'nuxt/server'\n${await readFile(routePath, 'utf8')}`, 'utf8')
+  }
+
   process.stdout.write(`\n=== Fresh consumer: ${variant}, Nuxt ${frameworks.nuxt}, Vue ${frameworks.vue}, TypeScript ${frameworks.typescript} ===\n`)
   const installStartedAt = performance.now()
   const installArguments = [
@@ -577,7 +586,7 @@ async function verifyFreshConsumer(
   const deployedOutputDirectory = join(temporaryRoot, `deployed-output-${runNumber}`)
   await cp(outputDirectory, deployedOutputDirectory, { recursive: true })
   const renderRoutes = (await collectFiles(join(deployedOutputDirectory, 'server')))
-    .filter(path => path.replaceAll('\\', '/').endsWith('/chunks/routes/api/email.get.mjs'))
+    .filter(path => /\/(?:chunks\/routes\/api\/email\.get|_routes\/api\/email)\.mjs$/.test(path.replaceAll('\\', '/')))
   invariant(renderRoutes.length === 1, `Expected one built email route, received ${renderRoutes.length}`)
   const routeUrl = pathToFileURL(renderRoutes[0]!).href
   const productionResultStart = 'NUXT_EMAIL_RELEASE_RENDER_RESULT_START'
@@ -602,7 +611,7 @@ async function verifyFreshConsumer(
     productionRender = await run(process.execPath, [
       '--input-type=module',
       '--eval',
-      `try { const route = await import(${JSON.stringify(routeUrl)}); const handler = (${resolveHandler})(route); const first = await handler(); const second = await handler(); const payload = ${JSON.stringify(productionResultStart)} + JSON.stringify({ first, second }) + ${JSON.stringify(productionResultEnd)}; process.stdout.write(payload, () => process.exit(0)); } catch (error) { console.error(error); if (error && typeof error === 'object' && 'cause' in error) console.error('Caused by:', error.cause); process.exit(2); }`,
+      `try { const route = await import(${JSON.stringify(routeUrl)}); const handler = (${resolveHandler})(route); const event = { req: new Request('http://localhost/api/email') }; const first = await handler(event); const second = await handler(event); const payload = ${JSON.stringify(productionResultStart)} + JSON.stringify({ first, second }) + ${JSON.stringify(productionResultEnd)}; process.stdout.write(payload, () => process.exit(0)); } catch (error) { console.error(error); if (error && typeof error === 'object' && 'cause' in error) console.error('Caused by:', error.cause); process.exit(2); }`,
     ], deployedOutputDirectory, { NODE_ENV: 'production' }, 30_000)
   }
   finally {

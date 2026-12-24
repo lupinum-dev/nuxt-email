@@ -16,6 +16,11 @@ test('consumer endpoints follow the public floors and current development versio
   ])
 })
 
+test('a declared Nuxt 5 preview adds a consumer on one pinned alpha', () => {
+  const targets = consumerFrameworkVersions({ ...source, peerDependencies: { ...source.peerDependencies, nuxt: '>=4.1.0 <5 || ^5.0.0-0' } })
+  expect(targets.map(target => target.nuxt)).toEqual(['4.1.0', '4.2.1', '5.0.0-alpha.0'])
+})
+
 test('unsupported and incompatible version declarations fail instead of guessing coverage', () => {
   expect(() => consumerFrameworkVersions({ ...source, peerDependencies: { ...source.peerDependencies, nuxt: '>=4.1.0' } })).toThrow('bounded Nuxt range')
   expect(() => consumerFrameworkVersions({ ...source, peerDependencies: { ...source.peerDependencies, vue: '>=3' } })).toThrow('caret Vue range')
