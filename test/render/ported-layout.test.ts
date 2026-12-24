@@ -65,9 +65,13 @@ const outlookCases: [name: string, body: string, tables: string[]][] = [
   ['rem', '<EContainer :style="{ maxWidth: \'30rem\' }">Content</EContainer>', [ghostTable(480)]],
   // A percentage gives no fixed width.
   ['percent', '<EContainer :style="{ maxWidth: \'90%\' }">Content</EContainer>', []],
-  // An inner table as wide as the outer one would push the outer one open.
-  ['nested-equal', '<EContainer><EContainer>Content</EContainer></EContainer>', [ghostTable(600)]],
-  ['nested-narrower', '<EContainer><EContainer class="max-w-[300px]">Content</EContainer></EContainer>', [ghostTable(600), ghostTable(300)]],
+  // A second fixed width could be wider than the space inside the outer padding and push the outer table open.
+  ['nested-padded', '<EContainer :style="{ padding: \'100px\' }"><EContainer class="max-w-[500px]">Content</EContainer></EContainer>', [ghostTable(600)]],
+  ['nested-in-own-width', '<EContainer width="300"><EContainer>Content</EContainer></EContainer>', []],
+  ['nested-in-full-width', '<EContainer :style="{ maxWidth: \'100%\' }"><EContainer>Content</EContainer></EContainer>', [ghostTable(600)]],
+  // Outlook reads these widths itself; 50% of a 600px table would be too narrow.
+  ['width-attribute', '<EContainer width="50%">Content</EContainer>', []],
+  ['width-style', '<EContainer :style="{ width: \'50%\' }">Content</EContainer>', []],
   // Vue does not escape text inside a comment.
   ['unsafe-align', '<EContainer :align="unsafe">Content</EContainer>', [ghostTable(600)]],
 ]

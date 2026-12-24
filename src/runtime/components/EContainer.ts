@@ -11,7 +11,7 @@ export type EContainerProps = Omit<
 
 const DEFAULT_MAX_WIDTH = '37.5em'
 const ROOT_FONT_SIZE = 16
-const OUTER_WIDTH: InjectionKey<number> = Symbol('nuxt-email-container-width')
+const LIMITED: InjectionKey<boolean> = Symbol('nuxt-email-container-limited')
 
 /** The maximum width in pixels; `undefined` for a value without a fixed width, such as `90%`. */
 function fixedWidth(maxWidth: unknown): number | undefined {
@@ -26,12 +26,15 @@ export const EContainer = defineComponent({
   inheritAttrs: false,
   setup(_props, { attrs, slots }) {
     const cellClasses = useCellClasses()
-    const outerWidth = inject(OUTER_WIDTH, Infinity)
-    const width = fixedWidth(normalizeEmailStyle(attrs.style)?.maxWidth ?? DEFAULT_MAX_WIDTH)
-    // A container that is not narrower than the one around it already has its limit; a second
-    // fixed width would push the padding or the column around it open.
-    const outlookWidth = width !== undefined && width < outerWidth ? width : undefined
-    if (outlookWidth !== undefined) provide(OUTER_WIDTH, outlookWidth)
+    const style = normalizeEmailStyle(attrs.style)
+    // Outlook reads a width that the author sets, and a percentage of it must keep its parent.
+    const hasOwnWidth = [attrs.width, style?.width].some(width => width != null && String(width).trim() !== '100%')
+    // Inside a limited container, the space left by padding and columns is unknown: a fixed width
+    // could push it open.
+    const outlookWidth = hasOwnWidth || inject(LIMITED, false)
+      ? undefined
+      : fixedWidth(style?.maxWidth ?? DEFAULT_MAX_WIDTH)
+    if (hasOwnWidth || outlookWidth !== undefined) provide(LIMITED, true)
 
     return () => {
       const { attributes, tableStyle, cell: cellAttributes } = layoutTable('EContainer', attrs, cellClasses)
