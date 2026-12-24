@@ -94,3 +94,7 @@ when a decision changes; git keeps the history.
   link text, and a space came before the full stop. JSX drops this whitespace, so React Email does not have
   the defect. Only these two inline components trim (`src/runtime/components/slot-text.ts`); block
   components do not need it, and a non-breaking space stays.
+- **(2026-12-24) Nuxt 5 is a preview.** — The peer range also accepts `^5.0.0-0`, and the packed consumers run
+  on one pinned alpha (`scripts/test-packed.ts`), moved by hand: a range without a test is a guess, and an
+  unpinned alpha breaks CI without a change of ours. The preview handlers import `h3`, which Nuxt 5 runs
+  through its Nitro 2 layer; that layer goes in Nuxt 6. The word "preview" goes when Nuxt 5 is stable.
