@@ -92,11 +92,11 @@ when a decision changes; git keeps the history.
   on one pinned alpha (`scripts/test-packed.ts`), moved by hand: a range without a test is a guess, and an
   unpinned alpha breaks CI without a change of ours. The preview handlers import `h3`, which Nuxt 5 runs
   through its Nitro 2 layer; that layer goes in Nuxt 6. The word "preview" goes when Nuxt 5 is stable.
-- **D-NEXT (2026-12-24): No syntax-highlighting component; `ECodeBlock` is removed (replaces D20).** — None of our
+- **D22 (2026-12-24): No syntax-highlighting component; `ECodeBlock` is removed (replaces D20).** — None of our
   own emails used it. It cost four optional Shiki peers, the only module option, two fixtures and a second packed consumer,
   and it did not work in the `/build` registry. After 1.0 the removal would need a major version. `EMarkdown` renders a
   fenced code block without colors.
-- **D-NEXT (2026-12-24): The generated registry must render in the default Convex runtime.** — A mutation can then
+- **D23 (2026-12-24): The generated registry must render in the default Convex runtime.** — A mutation can then
   render, store and schedule an email in one transaction; a Node action cannot. `src/runtime/` outside the preview may use web globals
   only. The packed consumer emulates that runtime (Convex's esbuild settings, a context without Node globals)
   instead of starting a Convex backend, which would need a binary download in CI.

@@ -36,13 +36,14 @@ versions are in the [roadmap](../roadmap.md).
 > [stable release gate](#stable-release-gate) above is in force. If it is accepted, it replaces the
 > second, third and fourth item of that gate; the other items stay.
 
-Why: the client check was waived for `1.0.0-beta.6` and for `1.0.0-beta.7`. A gate that is always
-waived protects nobody. Two people can finish this one. It covers three different rendering
-engines and one real app.
+Why: the smaller three-client check for beta versions was waived for `1.0.0-beta.6` and again for
+`1.0.0-beta.7`, so a gate with eight clients will probably not be done either. This gate covers three
+different rendering engines and one real app. The client check is planned as about one hour for one
+person who has the three clients; nobody has timed it. The trial in a real app is separate work.
 
 Required:
 
-- [ ] `proof-kit` passes in Gmail web, Outlook classic on Windows and Apple Mail on macOS, in light
+- [ ] `proof-kit` (variant A) passes in Gmail web, Outlook classic on Windows and Apple Mail on macOS, in light
   and dark mode, with version, date and screenshot in the table below.
 - [ ] One real app sends its mail with the release candidate, and the
   [external beta record](../testing/external-beta.md) is complete.
@@ -68,22 +69,22 @@ Risk: a defect in a client that nobody opened reaches users of `1.0.0`.
    lists the variables that it needs.
 3. Add one mail of the real app. Send it from the staging environment of that app to the same
    mailboxes.
-4. Open each mail in light and dark mode. Check P1 to P13 for A and B. For the app mail, check
-   that the text is readable, the button works, and the layout is not broken.
+4. Open each mail in light and dark mode. Check P1 to P13 for A only. Compare B with A by eye. For the
+   app mail, check that the text is readable, the button works, and the layout is not broken.
 
 ### Table to fill in
 
-Write Pass, or the failed check IDs, for example "P3 fail: padding collapsed". "B against A" answers one
-question: does B look better than A, worse, or the same?
+For A and the app mail, write Pass or the failed check IDs, for example "P3 fail: padding collapsed". "B against A"
+answers one question: does B look better than A, worse, or the same? It does not block the release.
 
-| Client | Mode | Client version | A | B | App mail | B against A | Date, verifier | Screenshot |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Gmail web | Light | | | | | | | |
-| Gmail web | Dark | | | | | | | |
-| Outlook classic, Windows | Light | | | | | | | |
-| Outlook classic, Windows | Dark | | | | | | | |
-| Apple Mail, macOS | Light | | | | | | | |
-| Apple Mail, macOS | Dark | | | | | | | |
+| Client | Mode | Client version | A | App mail | B against A | Date, verifier | Screenshot |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Gmail web | Light | | | | | | |
+| Gmail web | Dark | | | | | | |
+| Outlook classic, Windows | Light | | | | | | |
+| Outlook classic, Windows | Dark | | | | | | |
+| Apple Mail, macOS | Light | | | | | | |
+| Apple Mail, macOS | Dark | | | | | | |
 
 These desktop clients can show what `color-scheme` changes. The `viewport` tag mainly concerns phones, so
 "same" here does not prove that the tag has no use. To answer that, open A and B once in Apple Mail on
