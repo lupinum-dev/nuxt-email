@@ -104,6 +104,9 @@ describe('standalone production registry', () => {
     const check = join(temporary, 'check.mts')
     await writeFile(check, `import { renderEmail } from './generated/index.mjs'
 renderEmail('welcome', { name: 'Ada', destination: 'https://example.test', items: [] })
+renderEmail('plain-email')
+// @ts-expect-error missing props argument
+renderEmail('welcome')
 // @ts-expect-error required prop
 renderEmail('welcome', { name: 'Ada' })
 // @ts-expect-error wrong imported prop type

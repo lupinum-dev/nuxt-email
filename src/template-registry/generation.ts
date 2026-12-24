@@ -88,7 +88,7 @@ export type EmailTemplateProps = {
 
 export function renderEmail<Name extends EmailTemplateName>(
   name: Name,
-  props: NoInfer<EmailTemplateProps[Name]>,
+  ...args: import(${importPath(typePaths.renderedEmail)}).EmailRenderArgs<EmailTemplateProps[Name]>
 ): Promise<import(${importPath(typePaths.renderedEmail)}).RenderedEmail>
 `
 }
