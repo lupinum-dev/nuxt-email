@@ -316,6 +316,32 @@ async function readTextOutput(directory: string): Promise<{ paths: string[], tex
   }
 }
 
+/**
+ * The Convex guide tells users to render in a mutation, which runs in Convex's default runtime: a V8
+ * isolate with web globals and no Node API. Bundle the generated registry with the esbuild settings of the
+ * Convex CLI, which fail on a Node import, and render in a context that has only the web globals that the
+ * renderer may use. A Node global such as `Buffer` or `process` fails the render.
+ */
+async function verifyConvexDefaultRuntime(consumerDirectory: string, installedPackageRoot: string): Promise<void> {
+  const esbuild = pathToFileURL(createRequire(join(installedPackageRoot, 'package.json')).resolve('esbuild')).href
+  await run(process.execPath, ['--input-type=module', '--eval', `
+    import assert from 'node:assert/strict'
+    import vm from 'node:vm'
+    import esbuild from ${JSON.stringify(esbuild)}
+    import { renderEmail } from './generated-emails/index.mjs'
+    const { outputFiles } = await esbuild.build({
+      stdin: { contents: "export { renderEmail } from './generated-emails/index.mjs'", resolveDir: '.' },
+      bundle: true, write: false, platform: 'browser', target: 'esnext', conditions: ['convex', 'module'],
+      define: { 'process.env.NODE_ENV': '"production"' }, format: 'iife', globalName: 'registry',
+    })
+    const context = vm.createContext({ TextDecoder, TextEncoder, URL, atob, btoa, console })
+    vm.runInContext(outputFiles[0].text, context)
+    const props = { name: 'Ada & Grace', destination: 'https://example.test/?a=1&b=2', items: ['One', 'Two'], brand: 'blue' }
+    const isolated = await context.registry.renderEmail('welcome', props)
+    assert.deepEqual({ ...isolated }, await renderEmail('welcome', props), 'The Convex default runtime bundle diverged from Node')
+  `], consumerDirectory)
+}
+
 async function verifyStandaloneConsumer(consumerDirectory: string, installedPackageRoot: string): Promise<void> {
   await cp(join(packageRoot, 'test/fixtures/standalone/emails'), join(consumerDirectory, 'standalone-emails'), { recursive: true })
   await run(process.execPath, ['--input-type=module', '--eval', `
@@ -363,6 +389,7 @@ async function verifyStandaloneConsumer(consumerDirectory: string, installedPack
     assert.equal(testing.EmailRenderError, errors.EmailRenderError)
     assert.equal(testing.UnknownEmailTemplateError, errors.UnknownEmailTemplateError)
   `], consumerDirectory)
+  await verifyConvexDefaultRuntime(consumerDirectory, installedPackageRoot)
   const check = join(consumerDirectory, 'standalone-types.mts')
   await writeFile(check, `import { renderEmail } from './generated-emails/index.mjs'
 renderEmail('welcome', { name: 'Ada', destination: 'url', items: [] })

@@ -96,3 +96,7 @@ when a decision changes; git keeps the history.
   own emails used it. It cost four optional Shiki peers, the only module option, two fixtures and a second packed consumer,
   and it did not work in the `/build` registry. After 1.0 the removal would need a major version. `EMarkdown` renders a
   fenced code block without colors.
+- **D-NEXT (2026-12-24): The generated registry must render in the default Convex runtime.** — A mutation can then
+  render, store and schedule an email in one transaction; a Node action cannot. `src/runtime/` outside the preview may use web globals
+  only. The packed consumer emulates that runtime (Convex's esbuild settings, a context without Node globals)
+  instead of starting a Convex backend, which would need a binary download in CI.
