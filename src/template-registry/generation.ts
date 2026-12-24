@@ -11,8 +11,6 @@ function importPath(path: string): string {
 interface RendererRegistryPaths {
   createEmailRenderer: string
   styleTable: string
-  /** Generated `ECodeBlock` module when the `codeBlock` option is set. */
-  codeBlock?: string
   /**
    * Development and tests only: also export `inspectEmail`, imported as `createEmailInspector`
    * from the `createEmailRenderer` module. The production registry never exports it.
@@ -37,14 +35,11 @@ export function generateEmailRendererRegistry(
   templates: readonly DiscoveredEmailTemplate[],
   paths: RendererRegistryPaths,
 ): string {
-  const codeBlock = paths.codeBlock === undefined
-    ? ''
-    : `import { ECodeBlock } from ${importPath(paths.codeBlock.replace(/\.ts$/, ''))}\n`
   const imports = paths.inspect ? 'createEmailInspector, createEmailRenderer' : 'createEmailRenderer'
   const inspect = paths.inspect ? '\nexport const inspectEmail = createEmailInspector(options)\n' : ''
   return `import { ${imports} } from ${importPath(paths.createEmailRenderer)}
 import styleTable from ${importPath(paths.styleTable)}
-${codeBlock}
+
 export const emailTemplates = Object.freeze({
 ${templateEntries(templates)}
 })
@@ -52,7 +47,6 @@ ${templateEntries(templates)}
 const options = {
   templates: emailTemplates,
   styleTable,
-  components: { ${paths.codeBlock === undefined ? '' : 'ECodeBlock '}},
 }
 
 export const renderEmail = createEmailRenderer(options)

@@ -9,10 +9,6 @@
     "typescript": "__TYPESCRIPT_VERSION__",
     "vitest": "4.1.10",
     "vue": "__VUE_VERSION__",
-    "vue-tsc": "3.3.7",
-    "@shikijs/core": "4.4.3",
-    "@shikijs/engine-javascript": "4.4.3",
-    "@shikijs/langs": "4.4.3",
-    "@shikijs/themes": "4.4.3"
+    "vue-tsc": "3.3.7"
   }
 }

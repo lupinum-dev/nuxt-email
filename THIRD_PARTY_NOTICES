@@ -33,9 +33,9 @@ SOFTWARE.
 Runtime libraries
 =================
 
-The following third-party libraries are used by the Markdown component, the
-build-time Tailwind compiler, and the opt-in syntax-highlighting component. Each is distributed under the MIT License,
-whose text is reproduced once below.
+The following third-party libraries are used by the Markdown component and the
+build-time Tailwind compiler. Each is distributed under the MIT License, whose
+text is reproduced once below.
 
 - marked 15.0.12 — Markdown-to-HTML rendering in EMarkdown.
   Copyright (c) 2018+, MarkedJS (https://github.com/markedjs/)
@@ -46,12 +46,6 @@ whose text is reproduced once below.
 
 - tailwindcss 4.3.3 — utility compilation when the email directory is built.
   Copyright (c) Tailwind Labs, Inc.
-
-- @shikijs/core, @shikijs/engine-javascript, @shikijs/langs, and
-  @shikijs/themes 4.3.1 — fine-grained TextMate syntax highlighting used only
-  when ECodeBlock is configured.
-  Copyright (c) 2021 Pine Wu
-  Copyright (c) 2023-present Anthony Fu
 
 MIT License
 

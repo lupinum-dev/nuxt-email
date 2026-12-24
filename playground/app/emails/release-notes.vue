@@ -11,13 +11,15 @@ interface ReleaseNotesProps {
 
 defineProps<ReleaseNotesProps>()
 
-const usageSnippet = `// server/api/release-notes.get.ts
+const usage = `\`\`\`ts
+// server/api/release-notes.get.ts
 export default defineEventHandler(() => {
   return renderEmail('release-notes', {
     productName: 'Northstar',
     version: 'v2.4',
   })
-})`
+})
+\`\`\``
 </script>
 
 <template>
@@ -50,11 +52,7 @@ export default defineEventHandler(() => {
       >
         Render it from your server
       </EHeading>
-      <ECodeBlock
-        :code="usageSnippet"
-        language="typescript"
-        style="border-radius:8px;font-size:13px;padding:16px"
-      />
+      <EMarkdown :source="usage" />
 
       <ESection class="pb-1 pt-7">
         <EButton

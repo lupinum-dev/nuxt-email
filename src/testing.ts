@@ -1,14 +1,9 @@
 import { randomUUID } from 'node:crypto'
-import { createRequire } from 'node:module'
 import { mkdir, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import type { CodeBlockModule } from './compiler/build-templates'
 import { compileEmailDirectory } from './compiler/build-templates'
 import { defaultNuxtAlias, resolveEmailDirectory } from './compiler/directory'
-import { generateCodeBlockComponent } from './code-block/generate-component'
-import type { CodeBlockOptions } from './code-block/options'
-import { assertShikiInstalled } from './code-block/shiki-packages'
 import type { InspectedEmail } from './runtime/render-email'
 import type { EmailRenderArgs, RenderedEmail } from './runtime/render/index'
 import { EmailRenderError } from './runtime/render/index'
@@ -17,15 +12,12 @@ import { EmailRenderError } from './runtime/render/index'
 // classes the published renderer throws.
 export { EmailRenderError, UnknownEmailTemplateError } from './runtime/render/index'
 export type { RenderedEmail } from './runtime/render/index'
-export type { CodeBlockOptions } from './code-block/options'
 
 export interface CreateTestRendererOptions {
   /** Application root, without loading its Nuxt configuration. */
   rootDir: string
   /** Template directory relative to rootDir. Defaults to app/emails. */
   templatesDir?: string
-  /** The `codeBlock` option of the Nuxt module, when templates use `ECodeBlock`. */
-  codeBlock?: CodeBlockOptions
   /**
    * Classes that may stay in `class` as written, such as a class that only another tool
    * reads. A render that keeps any other class fails. `true` allows every class.
@@ -43,26 +35,7 @@ export interface TestRenderer<Templates extends EmailTemplatePropsMap<Templates>
 const here = dirname(fileURLToPath(import.meta.url))
 // Under Vitest this file runs from source (.ts); the published runtime is .js.
 const extension = import.meta.url.endsWith('.ts') ? 'ts' : 'js'
-const runtimeUrl = (path: string) => pathToFileURL(join(here, 'runtime', `${path}.${extension}`)).href
-
-/** The options check imports the optional Shiki packages, so it loads only for `codeBlock`. */
-async function codeBlockModule(options: CodeBlockOptions): Promise<CodeBlockModule> {
-  assertShikiInstalled()
-  const { normalizeCodeBlockOptions } = await import('./code-block/options')
-  const normalized = normalizeCodeBlockOptions(options)
-  const require = createRequire(import.meta.url)
-  const resolved = (specifier: string) => pathToFileURL(require.resolve(specifier)).href
-  return {
-    resolveDir: here,
-    source: generateCodeBlockComponent(normalized, {
-      core: resolved('@shikijs/core'),
-      createCodeBlockComponent: runtimeUrl('code-block/create-component'),
-      engineJavaScript: resolved('@shikijs/engine-javascript'),
-      languages: normalized.languages.map(language => resolved(`@shikijs/langs/${language}`)),
-      theme: resolved(`@shikijs/themes/${normalized.theme}`),
-    }),
-  }
-}
+const rendererUrl = pathToFileURL(join(here, 'runtime', `render-email.${extension}`)).href
 
 /** The cause of the render error for classes that the test renderer does not allow. */
 function unknownClassesError(classes: readonly string[]): TypeError {
@@ -94,12 +67,11 @@ export async function createTestRenderer<Templates extends EmailTemplatePropsMap
     await compileEmailDirectory({
       directory,
       outfile,
-      renderer: runtimeUrl('render-email'),
+      renderer: rendererUrl,
       inspect: true,
       packages: 'external',
       absWorkingDir: rootDir,
       alias: defaultNuxtAlias(rootDir, directory),
-      codeBlock: options.codeBlock === undefined ? undefined : await codeBlockModule(options.codeBlock),
     })
     // The compiled registry is untyped; `Templates` describes the templates it was compiled from.
     const registry: {

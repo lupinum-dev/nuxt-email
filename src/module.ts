@@ -9,8 +9,6 @@ import {
   updateTemplates,
   useNitro,
 } from '@nuxt/kit'
-import type { CodeBlockOptions } from './code-block/options'
-import { assertShikiInstalled } from './code-block/shiki-packages'
 import { compileEmailDirectory } from './compiler/build-templates'
 import { attachPreviewFixtures } from './dev-preview/fixtures'
 import { EMAIL_TAGS } from './runtime/components/email-tags'
@@ -18,7 +16,6 @@ import { discoverEmailTemplates } from './template-registry/discovery'
 import { generateEmailTypes } from './template-registry/generation'
 
 export type { EmailComponentProps, RenderedEmail } from './runtime/render-email'
-export type { CodeBlockOptions } from './code-block/options'
 
 type NitroRollupOptions = {
   nitro?: {
@@ -78,9 +75,8 @@ function relativeEmailPath(emailDirectory: string, path: string, roots: string[]
   }
 }
 
-export interface ModuleOptions {
-  codeBlock?: CodeBlockOptions
-}
+/** The module has no options; setup rejects every key. */
+export type ModuleOptions = Record<string, never>
 
 /**
  * Nitro 2 exposes its auto-import list as `nitro.unimport`. Nuxt 4.6 types the property as
@@ -99,28 +95,17 @@ export default defineNuxtModule<ModuleOptions>({
     },
   },
   async setup(options, nuxt) {
-    const optionNames = Object.keys(options).filter(name => name !== 'codeBlock').sort()
+    const optionNames = Object.keys(options).sort()
     if (optionNames.length > 0) {
       throw new TypeError(`nuxt-email received unsupported module options: ${optionNames.join(', ')}`)
     }
 
     const resolver = createResolver(import.meta.url)
     const errorsPublicPath = await resolver.resolvePath('./runtime/errors')
-    let codeBlockPath: string | undefined
-    if (options.codeBlock !== undefined) {
-      // The setup imports the optional Shiki packages.
-      assertShikiInstalled()
-      const { setupCodeBlock } = await import('./code-block/setup')
-      const codeBlock = setupCodeBlock(options.codeBlock, resolver)
-      codeBlockPath = codeBlock.componentPath
-    }
     // The email compiler supplies the tags, so they are not Nuxt components: a server
     // component would make Nuxt serve the /__nuxt_island/** renderer in production.
     // Editors and vue-tsc learn the tags from this declaration.
-    const componentTypes = [
-      ...EMAIL_TAGS.map(name => [name, resolver.resolve(`./runtime/components/${name}`)] as const),
-      ...(codeBlockPath === undefined ? [] : [['ECodeBlock', codeBlockPath.replace(/\.ts$/, '')] as const]),
-    ]
+    const componentTypes = EMAIL_TAGS.map(name => [name, resolver.resolve(`./runtime/components/${name}`)] as const)
     addTypeTemplate({
       filename: 'types/nuxt-email-components.d.ts',
       getContents: () => `declare module 'vue' {\n  export interface GlobalComponents {\n${
@@ -148,7 +133,6 @@ export default defineNuxtModule<ModuleOptions>({
           templates,
           renderer: rendererPath,
           inspect: nuxt.options.dev,
-          codeBlock: codeBlockPath,
           packages: 'external',
           alias: nuxt.options.alias,
           externalHashImports: true,

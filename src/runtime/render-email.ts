@@ -32,8 +32,6 @@ interface EmailRendererOptions {
   /** Lazy template loaders by registry name, as `#nuxt-email/registry` exports them. */
   templates: Readonly<Record<string, EmailTemplateEntry>>
   styleTable: StyleTable
-  /** Components registered in addition to the built-in set, such as a configured `ECodeBlock`. */
-  components?: Readonly<Record<string, Component>>
 }
 
 const WHITESPACE = /\s/
@@ -66,7 +64,6 @@ export function trimOuterComments(html: string): string {
 async function render(
   template: Component,
   props: Record<string, unknown>,
-  components: Readonly<Record<string, Component>>,
   table: StyleTable,
   lookup: StyleLookup,
   cellClasses: ReadonlySet<string>,
@@ -74,7 +71,7 @@ async function render(
   assertKnownProps(template, props)
   const state = createEmailRenderState(cellClasses)
   const app = createSSRApp(template, props)
-  for (const [name, component] of Object.entries(components)) app.component(name, component)
+  for (const [name, component] of Object.entries(emailComponents)) app.component(name, component)
   app.provide(EMAIL_RENDER_STATE, state)
   app.config.globalProperties._tw = createTw(lookup, state)
   // Vue SSR resolves to `<!---->` when setup throws after an await; keep the real cause.
@@ -106,14 +103,13 @@ function createTemplateRenderer(options: EmailRendererOptions) {
   const { templates, styleTable } = options
   const lookup = createStyleLookup(styleTable)
   const cellClasses = createCellClasses(styleTable)
-  const components = { ...emailComponents, ...options.components }
 
   return async (name: string, props: Record<string, unknown>): Promise<InspectedEmail> => {
     const entry = typeof name === 'string' && Object.hasOwn(templates, name) ? templates[name] : undefined
     if (entry === undefined) throw new UnknownEmailTemplateError(String(name), Object.keys(templates))
     try {
       const template = (await entry.component()).default
-      return await render(template, props, components, styleTable, lookup, cellClasses)
+      return await render(template, props, styleTable, lookup, cellClasses)
     }
     catch (error) {
       throw error instanceof EmailRenderError ? error : new EmailRenderError(name, error)

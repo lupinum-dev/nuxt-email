@@ -48,14 +48,4 @@ describe('@lupinum/nuxt-email/testing: createTestRenderer', () => {
     }
     expect(written).toEqual([])
   }, 30_000)
-
-  it('renders ECodeBlock with the module codeBlock option and rejects it without', async () => {
-    const options = { rootDir: `${fixtures}/code-block` }
-    const { renderEmail } = await createTestRenderer({ ...options, codeBlock: { languages: ['typescript'], theme: 'github-dark' } })
-
-    const email = await renderEmail('code-example', { source: 'const answer = 42' })
-    expect(email.html).toContain('data-code-theme="github-dark"')
-    expect(email.text).toBe('const answer = 42')
-    await expect(createTestRenderer(options)).rejects.toThrow('needs the nuxtEmail codeBlock module option')
-  }, 30_000)
 })

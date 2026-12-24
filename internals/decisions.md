@@ -82,12 +82,6 @@ when a decision changes; git keeps the history.
   of the packed-consumer test, so it must follow Nuxt, or the package is never tested on the Nuxt that users
   install. Nuxt 4.6 no longer supports Node 22.18 and 24.11, and CI must not prove a floor on a Nuxt that does
   not support it. The peer range `>=4.5.1 <5` stays; the minimum consumer still installs Nuxt 4.5.1.
-- **D20 (2026-11-22): The four Shiki packages are optional peer dependencies.** — Only `ECodeBlock` needs
-  them, and it is opt-in, so every other user installed about 40 packages for nothing. An application that
-  sets `codeBlock` installs them; setup and `createTestRenderer()` fail with the install instruction when they
-  are missing, also when only one of the four is (`src/code-block/shiki-packages.ts`). Nothing outside `src/code-block/options.ts` and the
-  generated component may import a Shiki package at run time; the packed default consumer proves it by
-  installing without Shiki.
 - **D21 (2026-11-22): `ELink` and `ECodeInline` remove the whitespace at the edges of their content.** —
   The Nuxt ESLint style rules put the content of a component with attributes on its own lines, and Vue keeps
   each line break as a space. In the first Apple Mail check of `1.0.0-beta.6` the underline ran past the
@@ -98,3 +92,7 @@ when a decision changes; git keeps the history.
   on one pinned alpha (`scripts/test-packed.ts`), moved by hand: a range without a test is a guess, and an
   unpinned alpha breaks CI without a change of ours. The preview handlers import `h3`, which Nuxt 5 runs
   through its Nitro 2 layer; that layer goes in Nuxt 6. The word "preview" goes when Nuxt 5 is stable.
+- **D-NEXT (2026-12-24): No syntax-highlighting component; `ECodeBlock` is removed (replaces D20).** — None of our
+  own emails used it. It cost four optional Shiki peers, the only module option, two fixtures and a second packed consumer,
+  and it did not work in the `/build` registry. After 1.0 the removal would need a major version. `EMarkdown` renders a
+  fenced code block without colors.
