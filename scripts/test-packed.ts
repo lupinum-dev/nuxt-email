@@ -321,6 +321,8 @@ async function readTextOutput(directory: string): Promise<{ paths: string[], tex
  * isolate with web globals and no Node API. Bundle the generated registry with the esbuild settings of the
  * Convex CLI, which fail on a Node import, and render in a context that has only the web globals that the
  * renderer may use. A Node global such as `Buffer` or `process` fails the render.
+ * The settings are a copy from convex 1.52.0 (`src/bundler/debugBundle.ts`), except the output format. The check
+ * does not see a later change in Convex, so compare them when the guide or Convex changes.
  */
 async function verifyConvexDefaultRuntime(consumerDirectory: string, installedPackageRoot: string): Promise<void> {
   const esbuild = pathToFileURL(createRequire(join(installedPackageRoot, 'package.json')).resolve('esbuild')).href
@@ -332,13 +334,16 @@ async function verifyConvexDefaultRuntime(consumerDirectory: string, installedPa
     const { outputFiles } = await esbuild.build({
       stdin: { contents: "export { renderEmail } from './generated-emails/index.mjs'", resolveDir: '.' },
       bundle: true, write: false, platform: 'browser', target: 'esnext', conditions: ['convex', 'module'],
-      define: { 'process.env.NODE_ENV': '"production"' }, format: 'iife', globalName: 'registry',
+      define: { 'process.env.NODE_ENV': '"production"' }, minifySyntax: true, minifyIdentifiers: true, keepNames: true,
+      format: 'iife', globalName: 'registry',
     })
     const context = vm.createContext({ TextDecoder, TextEncoder, URL, atob, btoa, console })
     vm.runInContext(outputFiles[0].text, context)
     const props = { name: 'Ada & Grace', destination: 'https://example.test/?a=1&b=2', items: ['One', 'Two'], brand: 'blue' }
-    const isolated = await context.registry.renderEmail('welcome', props)
-    assert.deepEqual({ ...isolated }, await renderEmail('welcome', props), 'The Convex default runtime bundle diverged from Node')
+    for (const [name, input] of [['welcome', props], ['every-component', { url: 'https://example.test/?a=1&b=2' }]]) {
+      const isolated = await context.registry.renderEmail(name, input)
+      assert.deepEqual({ ...isolated }, await renderEmail(name, input), 'The Convex default runtime bundle diverged from Node')
+    }
   `], consumerDirectory)
 }
 
