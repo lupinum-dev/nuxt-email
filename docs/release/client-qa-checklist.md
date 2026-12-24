@@ -21,6 +21,8 @@ Publish stable `1.0.0` only when every item is complete on the final commit:
   Outlook on Windows.
 - [ ] At least one [external transactional beta](../testing/external-beta.md) is recorded with the
   exact candidate tarball.
+- [ ] The files in the tarball of the release workflow equal those in the tested tarball. Compare them
+  before you approve the npm deployment.
 - [ ] The public documentation site matches the package and is deployed.
 - [ ] No known P0/P1 defect remains, and the owner approved the remaining documented limitations.
 
@@ -114,6 +116,7 @@ exact `html`, `text` and `subject` to test mailboxes through a provider SDK of y
 | T5 | Links | All destinations, including the `mailto:` link, are correct |
 | T6 | Plain text | Contains the meaningful content and destinations, without the preview filler and the image |
 | T7 | Message source | No script, hydration payload, framework state or event-handler attribute |
+| T8 | Inbox preview | Shows "Your account is ready — activate it now." and no filler characters |
 
 ## Sign-off
 
@@ -198,12 +201,13 @@ IDs above, e.g. "P3 fail: button padding collapsed").
 | Field | Value |
 | --- | --- |
 | Release-candidate commit | Pending |
+| SHA-256 of the tested package tarball (`pnpm test:packed` prints it) | Pending |
 | Checksum of `proof-kit.html` and of the rendered transactional fixture | Pending |
 | Sending provider and SDK version | Pending |
 | Gmail web: browser and version | Pending |
 | Apple Mail: platform and version | Pending |
 | Outlook on Windows: version | Pending |
-| Transactional fixture (T1 to T7), per client | Pending |
+| Transactional fixture (T1 to T8), per client | Pending |
 | Location of the screenshots | Pending |
 | Defects or accepted limitations | Pending |
 | Final decision | Pending |
