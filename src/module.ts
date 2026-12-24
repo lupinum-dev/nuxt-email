@@ -97,7 +97,11 @@ export default defineNuxtModule<ModuleOptions>({
   async setup(options, nuxt) {
     const optionNames = Object.keys(options).sort()
     if (optionNames.length > 0) {
-      throw new TypeError(`nuxt-email received unsupported module options: ${optionNames.join(', ')}`)
+      throw new TypeError(
+        `nuxt-email received unsupported module options: ${optionNames.join(', ')}. `
+        + 'The module has no options: remove them from nuxt.config.ts. '
+        + 'For codeBlock, see https://nuxt-email.lupinum.com/docs/reference/migration',
+      )
     }
 
     const resolver = createResolver(import.meta.url)

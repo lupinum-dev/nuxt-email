@@ -38,6 +38,11 @@ function assertKnownComponent(tag: string, pascal: string, tags: ReadonlySet<str
   if (tag === DYNAMIC_COMPONENT || tags.has(pascal)) return
   const bindings = context.bindingMetadata
   if ([tag, camelize(tag), pascal].some(name => Object.hasOwn(bindings, name))) return
+  if (pascal === 'ECodeBlock') {
+    throw new TypeError(
+      `<ECodeBlock> in ${context.filename} was removed from Nuxt Email. Use a fenced code block in EMarkdown. See https://nuxt-email.lupinum.com/docs/reference/migration`,
+    )
+  }
   throw new TypeError(
     `Unknown email component <${tag}> in ${context.filename}. Import it in the template's script or use a registered E* component.`,
   )

@@ -26,6 +26,14 @@ describe('compiler', () => {
       .rejects.toThrow(`Unknown email component <OrderSummary> in ${join(target, 'order.vue')}. Import it in the template's script or use a registered E* component.`)
   })
 
+  it('names the replacement for the removed ECodeBlock', async () => {
+    const target = await writeTemplates('code-block', {
+      'order.vue': '<template><EEmail subject="Order" lang="en"><ECodeBlock code="x" language="ts" /></EEmail></template>\n',
+    })
+    await expect(compileEmailDirectory({ directory: target, outfile: `${workDirectory}/build/code-block.mjs` }))
+      .rejects.toThrow('was removed from Nuxt Email. Use a fenced code block in EMarkdown.')
+  })
+
   it('compiles imported local components in both tag cases and registered E* components', async () => {
     const target = await writeTemplates('known', {
       'components/OrderSummary.vue': '<template><p class="m-0"><slot /></p></template>\n',
