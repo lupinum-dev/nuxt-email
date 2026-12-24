@@ -5,6 +5,12 @@
   --ring: light-dark(#00824a, #00dc82);
 }
 
+/* Filled buttons keep the Nuxt green in both modes. */
+.docs-button.is-primary {
+  --primary: #00dc82;
+  --primary-foreground: #020420;
+}
+
 /* Code panels follow the slate page. */
 .docs-shell,
 .docs-landing {
