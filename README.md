@@ -66,9 +66,10 @@ export default defineNuxtConfig({
 })
 ```
 
-For a Convex or Node backend, also install the tools that the build needs. TypeScript 7 does not work yet:
+For a Convex or Node backend, also install Vue, which the generated registry imports, and the tools that the build needs. TypeScript 7 does not work yet:
 
 ```bash
+pnpm add vue
 pnpm add -D typescript@~5.9.3 vue-tsc
 ```
 
