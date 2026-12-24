@@ -1,6 +1,6 @@
 # Nuxt Email future roadmap
 
-This is the canonical backlog for features that may follow `1.0.0`. It is intentionally a decision record, not a promise or release schedule. The `1.0.0-beta.2` contract is feature-frozen; the current release contract remains defined by the README, component documentation, golden files, and [the release checklist](./release/client-qa-checklist.md).
+This is the canonical backlog for features that may follow `1.0.0`. It is intentionally a decision record, not a promise or release schedule. The `1.0.0` beta contract is feature-frozen; the current release contract remains defined by the README, component documentation, golden files, and [the release checklist](./release/client-qa-checklist.md).
 
 ## Product boundary
 
@@ -29,7 +29,7 @@ The default decision is to keep the core small. A useful idea can remain in this
 
 ## Release rule
 
-Do not add features after `1.0.0-beta.2` and before stable `1.0.0`. The only permitted changes are defects, documentation corrections, and required dependency compatibility work found by the real-application exercise, external beta, real-client QA, or release gates. A necessary breaking API change requires another beta.
+Do not add features before stable `1.0.0`. The only permitted changes are defects, documentation corrections, and required dependency compatibility work found by the real-application exercise, external beta, real-client QA, or release gates. A necessary breaking API change requires another beta.
 
 ## Priority 1: documentation and evaluation
 
@@ -333,7 +333,7 @@ The following are not backlog items unless the product category is deliberately 
 - universal inbox compatibility scores or pixel-equality claims;
 - dark-mode simulation presented as proof of inbox behavior;
 - component breadth merely to match Maizzle or another library;
-- Nuxt 3, Nuxt 5, edge-runtime, or client-side rendering without a dedicated support contract and evidence matrix; and
+- Nuxt 3, edge-runtime, or client-side rendering without a dedicated support contract and evidence matrix; and
 - compatibility shims or dual APIs for unreleased/greenfield behavior.
 
 ## Proposal template
