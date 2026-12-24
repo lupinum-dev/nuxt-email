@@ -95,7 +95,7 @@ export default defineNuxtModule<ModuleOptions>({
     name: '@lupinum/nuxt-email',
     configKey: 'nuxtEmail',
     compatibility: {
-      nuxt: '>=4.5.1 <5',
+      nuxt: '>=4.5.1 <5 || ^5.0.0-0',
     },
   },
   async setup(options, nuxt) {
