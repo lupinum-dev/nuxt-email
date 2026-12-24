@@ -47,7 +47,7 @@ Do not use it for marketing campaigns. Use a dedicated email framework such as M
 ## Requirements
 
 - Node.js `^22.22.3 || ^24.15.0 || ^26.0.0`.
-- Nuxt `>=4.5.1 <5` for the module. Nuxt 5 is a preview.
+- Nuxt `>=4.5.2 <5` for the module. Nuxt 5 is a preview.
 - Vue `^3.5.40`.
 
 CI tests every supported Node major. Release consumers verify the declared minimum and current Nuxt 4 and Vue 3 versions, and one Nuxt 5 alpha, without a dependency shim.

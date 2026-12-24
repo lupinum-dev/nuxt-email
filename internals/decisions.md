@@ -81,7 +81,7 @@ when a decision changes; git keeps the history.
   (`^22.22.3 || ^24.15.0 || ^26.0.0` for Nuxt 4.6).** — The pinned development Nuxt is also the current Nuxt
   of the packed-consumer test, so it must follow Nuxt, or the package is never tested on the Nuxt that users
   install. Nuxt 4.6 no longer supports Node 22.18 and 24.11, and CI must not prove a floor on a Nuxt that does
-  not support it. The peer range `>=4.5.1 <5` stays; the minimum consumer still installs Nuxt 4.5.1.
+  not support it. The Nuxt floor itself is D24.
 - **D21 (2026-11-22): `ELink` and `ECodeInline` remove the whitespace at the edges of their content.** —
   The Nuxt ESLint style rules put the content of a component with attributes on its own lines, and Vue keeps
   each line break as a space. In the first Apple Mail check of `1.0.0-beta.6` the underline ran past the
@@ -100,3 +100,6 @@ when a decision changes; git keeps the history.
   render, store and schedule an email in one transaction; a Node action cannot. `src/runtime/` outside the preview may use web globals
   only. The packed consumer emulates that runtime (Convex's esbuild settings, a context without Node globals)
   instead of starting a Convex backend, which would need a binary download in CI.
+- **D24 (2026-12-25): The lowest supported Nuxt is 4.5.2, not 4.5.1.** — Nuxt 4.5.1 depends on rolldown directly
+  (`^1.2.0`), so a fresh install can get another version than its Vite, and `nuxt build` stops ("created by rolldown
+  1.6.0, but this build runs on rolldown 1.5.1"), also without this package. Nuxt 4.5.2 dropped that dependency.

@@ -18,7 +18,7 @@ Build time means the Nuxt build, `@lupinum/nuxt-email/build`, or `createTestRend
 
 `lightningcss` is the only dependency under MPL-2.0. The package uses it unmodified at build time and does not copy its files into the rendered output or the production server bundle.
 
-Nuxt `>=4.5.1 <5` and Vue `^3.5.40` are peer dependencies rather than hidden runtime copies. Release consumers verify the declared minimum and current compatible versions without a dependency shim.
+Nuxt `>=4.5.2 <5` and Vue `^3.5.40` are peer dependencies rather than hidden runtime copies. Release consumers verify the declared minimum and current compatible versions without a dependency shim.
 
 `html-to-text` parses only HTML produced by the trusted application template after normal Vue escaping. `htmlparser2` also decodes character references in `EMarkdown` link and image destinations so obfuscated unsafe schemes are rejected before output. Neither dependency is used as a general sanitizer, and neither fetches remote resources. The SFC compiler comes from the `vue` peer dependency. The build uses it to compile application-owned `.vue` templates; no compiler or alternate renderer is exposed as a public API.
 
