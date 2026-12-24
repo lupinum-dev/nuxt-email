@@ -14,7 +14,7 @@
   </picture>
 </h1>
 
-<p align="center">Write typed transactional email as Vue components and render it directly in Nuxt.</p>
+<p align="center">Typed Vue email for Nuxt, and for your Convex or Node backend.</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@lupinum/nuxt-email"><img src="https://img.shields.io/npm/v/@lupinum/nuxt-email?color=00DC82" alt="npm version"></a>
@@ -29,36 +29,47 @@
 
 ## Why use Nuxt Email?
 
-Nuxt Email turns `app/emails/` into one typed template registry. You author normal Vue single-file components. Nitro renders deterministic HTML, plain text, and a subject line.
+You write each email as a normal Vue component. The build compiles the email directory to one typed registry, and your server calls `renderEmail('welcome', props)`. The call returns HTML, plain text and a subject line.
 
-The module uses the same compiler and rendering core for production, development preview, and tests. Your application keeps control of delivery, recipients, and provider credentials.
+- **Checked calls.** TypeScript rejects a wrong template name, a missing prop and a wrong prop type.
+- **Nuxt or not.** The Nuxt module gives you `renderEmail` in Nitro. `buildEmailRegistry()` gives you the same function for a Convex or Node backend, without Nuxt at run time.
+- **One transaction in Convex.** The registry runs in the default Convex runtime, so one mutation can render, store and schedule an email.
+- **No compiler in production.** Tailwind classes become inline styles in the build.
+
+The module, the backend build, the development preview and the tests use the same compiler and renderer. Your application keeps control of delivery, recipients, and provider credentials.
 
 ## When to use it
 
-Use Nuxt Email for account messages, receipts, alerts, and other transactional email that belongs to a Nuxt application.
+Use Nuxt Email for account messages, receipts, alerts, and other transactional email that belongs to a Nuxt application or to a Convex or Node backend.
 
-Do not use it for marketing campaigns or a workflow shared by non-Nuxt applications. Use a dedicated email framework such as Maizzle for those cases. Nuxt Email does not send messages or manage recipients.
+Do not use it for marketing campaigns. Use a dedicated email framework such as Maizzle for those. Nuxt Email does not send messages or manage recipients. The [comparison page](https://nuxt-email.lupinum.com/docs/getting-started/choose-a-tool) describes the alternatives.
 
 ## Requirements
 
 - Node.js `^22.22.3 || ^24.15.0 || ^26.0.0`.
-- Nuxt `>=4.5.1 <5`. Nuxt 5 is a preview.
+- Nuxt `>=4.5.1 <5` for the module. Nuxt 5 is a preview.
 - Vue `^3.5.40`.
 
 CI tests every supported Node major. Release consumers verify the declared minimum and current Nuxt 4 and Vue 3 versions, and one Nuxt 5 alpha, without a dependency shim.
 
 ## Installation
 
-Install and register the module:
-
 ```bash
 pnpm add @lupinum/nuxt-email@next
 ```
+
+For a Nuxt application, register the module:
 
 ```ts
 export default defineNuxtConfig({
   modules: ['@lupinum/nuxt-email'],
 })
+```
+
+For a Convex or Node backend, also install the tools that the build needs. TypeScript 7 does not work yet:
+
+```bash
+pnpm add -D typescript@~5.9.3 vue-tsc
 ```
 
 ## Quick start
@@ -83,7 +94,9 @@ defineProps<{ name: string, actionUrl: string }>()
 
 `EEmail` is the root of every template. It sets the subject, the language, and the preview text. Its `class` and `style` apply to the email body.
 
-Render the template from Nitro:
+### Render in Nuxt
+
+Call `renderEmail` in a server route. The module imports it for you:
 
 ```ts
 export default defineEventHandler(async () => {
@@ -95,6 +108,38 @@ export default defineEventHandler(async () => {
 ```
 
 The result has `html`, `text`, and `subject`. The template name and props are generated from the Vue file. Invalid names and props fail during type checking. Use a sibling fixture to inspect the template in `/__email`, then [pass the rendered result to your provider](https://nuxt-email.lupinum.com/docs/guides/sending-email).
+
+### Render in a Convex or Node backend
+
+Compile the same directory in a build script, and run it with `node scripts/build-emails.mjs` before you build or deploy the backend:
+
+```js
+// scripts/build-emails.mjs
+import { buildEmailRegistry } from '@lupinum/nuxt-email/build'
+
+await buildEmailRegistry({ rootDir: '.', outDir: 'generated/emails' })
+```
+
+Import the typed `renderEmail` from the output. This Convex mutation renders the email, stores it, and schedules your own delivery action in one transaction:
+
+```ts
+// convex/emails.ts
+import { v } from 'convex/values'
+import { internal } from './_generated/api'
+import { internalMutation } from './_generated/server'
+import { renderEmail } from '../generated/emails/index.mjs'
+
+export const queueWelcome = internalMutation({
+  args: { to: v.string(), name: v.string(), actionUrl: v.string() },
+  handler: async (ctx, { to, name, actionUrl }) => {
+    const email = await renderEmail('welcome', { name, actionUrl })
+    const id = await ctx.db.insert('outbox', { to, ...email })
+    await ctx.scheduler.runAfter(0, internal.delivery.send, { id })
+  },
+})
+```
+
+A Node server uses the same import. The [standalone guide](https://nuxt-email.lupinum.com/docs/guides/standalone-rendering) explains the `outbox` table and the limits.
 
 Questions? Ask in the [Lupinum OSS Discord](https://discord.lupinum.com).
 
@@ -193,7 +238,7 @@ Complete the [manual client QA checklist](https://github.com/lupinum-dev/nuxt-em
 
 ## Package exports
 
-The package has a module entry point plus build, production rendering, testing, error, and agent documentation subpaths. Use `@lupinum/nuxt-email/build` to compile a server registry for a Node backend outside Nuxt. The generated registry imports `@lupinum/nuxt-email/render` at run time. The [standalone guide](https://nuxt-email.lupinum.com/docs/guides/standalone-rendering) explains the build and runtime boundaries. The [canonical entry-point table](https://nuxt-email.lupinum.com/docs/reference/module#package-entry-points) lists every runtime and type-only export.
+The package has a module entry point plus build, production rendering, testing, error, and agent documentation subpaths. Use `@lupinum/nuxt-email/build` to compile a server registry for a Convex or Node backend. The generated registry imports `@lupinum/nuxt-email/render` at run time. The [standalone guide](https://nuxt-email.lupinum.com/docs/guides/standalone-rendering) explains the build and runtime boundaries. The [canonical entry-point table](https://nuxt-email.lupinum.com/docs/reference/module#package-entry-points) lists every runtime and type-only export.
 
 ## Documentation
 
