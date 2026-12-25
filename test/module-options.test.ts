@@ -72,7 +72,7 @@ describe('Nuxt email module options', () => {
 
     try {
       await expect(nuxt.ready()).rejects.toMatchObject({
-        message: expect.stringMatching(/unsupported module options: arbitrary, codeBlock\. The module has no options: remove them.*\/docs\/reference\/migration$/),
+        message: expect.stringMatching(/unsupported module options: arbitrary, codeBlock\. The module has no options: remove them.*\/docs\/migration$/),
         name: 'TypeError',
       })
     }
