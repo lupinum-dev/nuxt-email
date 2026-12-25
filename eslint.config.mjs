@@ -46,7 +46,7 @@ export default createConfigForNuxt({
   rules: {
     'no-restricted-imports': ['error', {
       patterns: [{
-        regex: '^(?:\\.\\./)+(?:runtime|template-registry|build|code-block)(?:/|$)',
+        regex: '^(?:\\.\\./)+(?:runtime|template-registry|build)(?:/|$)',
         message: 'The Tailwind engine must remain independent of the renderer and module code.',
       }],
     }],

@@ -21,7 +21,7 @@ Keep one package with narrow public facades:
 - `src/runtime/errors.ts` for errors consumers may handle
 - auto-registered `E*` components for email markup
 
-Treat `src/template-registry`, `src/runtime/template-registry`, `src/runtime/render`, `src/runtime/components`, `src/runtime/tailwind`, `src/runtime/dev-preview`, and the build/runtime halves at `src/code-block` and `src/runtime/code-block` as private verticals. A vertical may expose an intentional entry point, but other verticals must not reach through it to internal helpers.
+Treat `src/template-registry`, `src/runtime/template-registry`, `src/runtime/render`, `src/runtime/components`, `src/runtime/tailwind`, and `src/runtime/dev-preview` as private verticals. A vertical may expose an intentional entry point, but other verticals must not reach through it to internal helpers.
 
 Dependencies flow toward domain capabilities:
 

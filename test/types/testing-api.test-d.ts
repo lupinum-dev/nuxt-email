@@ -1,5 +1,4 @@
-import type { CodeBlockOptions as ModuleCodeBlockOptions } from '../../src/module'
-import type { CodeBlockOptions, RenderedEmail } from '../../src/testing'
+import type { RenderedEmail } from '../../src/testing'
 import { createTestRenderer } from '../../src/testing'
 
 // Untyped: any name, optional props.
@@ -25,14 +24,9 @@ void typed.renderEmail('missing')
 // @ts-expect-error props must match the template
 void typed.renderEmail('welcome', { name: 1 })
 
-const codeBlock: CodeBlockOptions = { languages: ['typescript'], theme: 'github-dark' }
-const moduleCodeBlock: ModuleCodeBlockOptions = codeBlock
-void createTestRenderer({ rootDir: '.', codeBlock: moduleCodeBlock })
 void createTestRenderer({ rootDir: '.', allowUnknownClasses: ['footer-link'] })
 void createTestRenderer({ rootDir: '.', allowUnknownClasses: true })
 // @ts-expect-error `false` is not an option; omit it for the strict default
 void createTestRenderer({ rootDir: '.', allowUnknownClasses: false })
 // @ts-expect-error rootDir is required
 void createTestRenderer({ templatesDir: 'app/emails' })
-// @ts-expect-error codeBlock takes the module option shape
-void createTestRenderer({ rootDir: '.', codeBlock: { languages: 'typescript' } })

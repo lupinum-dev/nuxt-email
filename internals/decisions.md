@@ -82,13 +82,7 @@ when a decision changes; git keeps the history.
   (`^22.22.3 || ^24.15.0 || ^26.0.0` for Nuxt 4.6).** — The pinned development Nuxt is also the current Nuxt
   of the packed-consumer test, so it must follow Nuxt, or the package is never tested on the Nuxt that users
   install. Nuxt 4.6 no longer supports Node 22.18 and 24.11, and CI must not prove a floor on a Nuxt that does
-  not support it. The peer range `>=4.5.1 <5` stays; the minimum consumer still installs Nuxt 4.5.1.
-- **D20 (2026-11-22): The four Shiki packages are optional peer dependencies.** — Only `ECodeBlock` needs
-  them, and it is opt-in, so every other user installed about 40 packages for nothing. An application that
-  sets `codeBlock` installs them; setup and `createTestRenderer()` fail with the install instruction when they
-  are missing, also when only one of the four is (`src/code-block/shiki-packages.ts`). Nothing outside `src/code-block/options.ts` and the
-  generated component may import a Shiki package at run time; the packed default consumer proves it by
-  installing without Shiki.
+  not support it. The Nuxt floor itself is D24.
 - **D21 (2026-11-22): `ELink` and `ECodeInline` remove the whitespace at the edges of their content.** —
   The Nuxt ESLint style rules put the content of a component with attributes on its own lines, and Vue keeps
   each line break as a space. In the first Apple Mail check of `1.0.0-beta.6` the underline ran past the
@@ -99,3 +93,14 @@ when a decision changes; git keeps the history.
   on one pinned alpha (`scripts/test-packed.ts`), moved by hand: a range without a test is a guess, and an
   unpinned alpha breaks CI without a change of ours. The preview handlers import `h3`, which Nuxt 5 runs
   through its Nitro 2 layer; that layer goes in Nuxt 6. The word "preview" goes when Nuxt 5 is stable.
+- **D22 (2026-12-24): No syntax-highlighting component; `ECodeBlock` is removed (replaces D20).** — None of our
+  own emails used it. It cost four optional Shiki peers, the only module option, two fixtures and a second packed consumer,
+  and it did not work in the `/build` registry. After 1.0 the removal would need a major version. `EMarkdown` renders a
+  fenced code block without colors.
+- **D23 (2026-12-24): The generated registry must render in the default Convex runtime.** — A mutation can then
+  render, store and schedule an email in one transaction; a Node action cannot. `src/runtime/` outside the preview may use web globals
+  only. The packed consumer emulates that runtime (Convex's esbuild settings, a context without Node globals)
+  instead of starting a Convex backend, which would need a binary download in CI.
+- **D24 (2026-12-25): The lowest supported Nuxt is 4.5.2, not 4.5.1.** — Nuxt 4.5.1 depends on rolldown directly
+  (`^1.2.0`), so a fresh install can get another version than its Vite, and `nuxt build` stops ("created by rolldown
+  1.6.0, but this build runs on rolldown 1.5.1"), also without this package. Nuxt 4.5.2 dropped that dependency.

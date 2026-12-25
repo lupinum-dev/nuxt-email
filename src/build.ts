@@ -75,6 +75,17 @@ async function loadPeers(): Promise<{ ts: TypeScript, vueTsc: string }> {
   }
 }
 
+// The generated module and the emitted prop types import vue from the project. Without it, vue-tsc
+// reports nothing and every template gets untyped props.
+function assertVueInstalled(outDir: string): void {
+  try {
+    createRequire(join(outDir, 'index.mjs')).resolve('vue')
+  }
+  catch (error) {
+    throw new Error('The generated email registry imports vue, which this project cannot resolve. Install it, for example `pnpm add vue`.', { cause: error })
+  }
+}
+
 async function normalizeDeclarationImports(ts: TypeScript, directory: string): Promise<void> {
   for (const file of await readdir(directory, { recursive: true })) {
     if (!/\.d\.[cm]?ts$/.test(file)) continue
@@ -153,6 +164,7 @@ export async function buildEmailRegistry(options: BuildEmailRegistryOptions): Pr
     if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) throw error
   }
   const { ts, vueTsc } = await loadPeers()
+  assertVueInstalled(outDir)
   const templates = await discoverEmailTemplates(directory)
   if (templates.length === 0) throw new TypeError('The email directory contains no templates.')
 

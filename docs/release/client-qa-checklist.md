@@ -30,6 +30,69 @@ Until then, accept only defects, documentation corrections and required dependen
 compatibility work. A necessary breaking API change needs another beta. Ideas for later
 versions are in the [roadmap](../roadmap.md).
 
+## Proposed smaller 1.0 gate (not decided)
+
+> **Status: proposed on 2026-12-24. The owner has not decided.** Until the owner accepts it, the
+> [stable release gate](#stable-release-gate) above is in force. If it is accepted, it replaces the
+> second, third and fourth item of that gate; the other items stay.
+
+Why: the smaller three-client check for beta versions was waived for `1.0.0-beta.6` and again for
+`1.0.0-beta.7`, so a gate with eight clients will probably not be done either. This gate covers three
+different rendering engines and one real app. The client check is planned as about one hour for one
+person who has the three clients; nobody has timed it. The trial in a real app is separate work.
+
+Required:
+
+- [ ] `proof-kit` (variant A) passes in Gmail web, Outlook classic on Windows and Apple Mail on macOS, in light
+  and dark mode, with version, date and screenshot in the table below.
+- [ ] One real app sends its mail with the release candidate, and the
+  [external beta record](../testing/external-beta.md) is complete.
+
+Listed as "not tested" in the public documentation, and not required: Gmail for iOS, Gmail for
+Android, new Outlook for Windows, Outlook on the web and Apple Mail for iOS. A defect found there
+later gets a patch release.
+
+Risk: a defect in a client that nobody opened reaches users of `1.0.0`.
+
+### What to send
+
+1. Run `pnpm proofs:generate` on the release-candidate commit. It writes both variants to
+   `release-artifacts/proofs/`:
+
+   | Variant | File to open or send | Subject | Difference |
+   | --- | --- | --- | --- |
+   | A | `proof-kit.eml` | `Proof kit — every client-risk area (Ada)` | No `viewport` or `color-scheme` tag. This is what `EEmail` writes today. |
+   | B | `proof-kit-head-tags.eml` | `Proof kit — every client-risk area (Ada) with head tags` | The same email with both tags in the `#head` slot. |
+
+2. Drag both `.eml` files into Apple Mail and Outlook classic. For Gmail web, send both to your
+   own test mailbox with `pnpm proofs:send`; the [proof kit guide](../../scripts/proofs/README.md)
+   lists the variables that it needs.
+3. Add one mail of the real app. Send it from the staging environment of that app to the same
+   mailboxes.
+4. Open each mail in light and dark mode. Check P1 to P13 for A only. Compare B with A by eye. For the
+   app mail, check that the text is readable, the button works, and the layout is not broken.
+
+### Table to fill in
+
+For A and the app mail, write Pass or the failed check IDs, for example "P3 fail: padding collapsed". "B against A"
+answers one question: does B look better than A, worse, or the same? It does not block the release.
+
+| Client | Mode | Client version | A | App mail | B against A | Date, verifier | Screenshot |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Gmail web | Light | | | | | | |
+| Gmail web | Dark | | | | | | |
+| Outlook classic, Windows | Light | | | | | | |
+| Outlook classic, Windows | Dark | | | | | | |
+| Apple Mail, macOS | Light | | | | | | |
+| Apple Mail, macOS | Dark | | | | | | |
+
+These desktop clients can show what `color-scheme` changes. The `viewport` tag mainly concerns phones, so
+"same" here does not prove that the tag has no use. To answer that, open A and B once in Apple Mail on
+an iPhone. That check is optional and does not block the release.
+
+After the check: if B is better, decide between the tags in `EEmail` and a line in the documentation. If
+B is the same or worse, change nothing.
+
 ## How to run it
 
 1. Generate the batch: `pnpm proofs:generate` (writes to
@@ -54,6 +117,7 @@ appearance setting. Where a client has no dark mode, mark the dark rows **N/A**.
 | Proof | What it is | Primary risk areas |
 | --- | --- | --- |
 | `proof-kit` | Every risk area in one email | MSO button, `Row`/`Column` table layout, preheader, Tailwind media query + dark variant, markdown with a heading, webfont, non-ASCII subject, links with `underline` and `no-underline` classes |
+| `proof-kit-head-tags` | The same email with the `viewport` and `color-scheme` tags | What the two tags change; needed only for the [proposed gate](#proposed-smaller-10-gate-not-decided) |
 
 ## Clients to cover
 
@@ -72,7 +136,7 @@ appearance setting. Where a client has no dark mode, mark the dark rows **N/A**.
 
 | # | Check | Pass criterion | Watch especially in |
 | --- | --- | --- | --- |
-| P1 | Subject line | Reads `Proof kit — every client-risk area (Ada)` with a real em dash, no encoded-word artifacts | All (esp. Outlook, Apple Mail) |
+| P1 | Subject line | Reads `Proof kit — every client-risk area (Ada)` (variant B adds ` with head tags`) with a real em dash, no encoded-word artifacts | All (esp. Outlook, Apple Mail) |
 | P2 | Preheader | Inbox preview shows "Ada, your proof batch is ready to inspect." and no filler characters; not visible as body text | Gmail, Apple Mail |
 | P3 | MSO button | "Open your workspace" pill has correct horizontal + vertical padding; not collapsed or oversized | **Outlook classic** |
 | P4 | Table layout | `Row`/`Column` renders "Table layout: left column" and "right column" side by side on one row; right column right-aligned | Outlook classic, Gmail |

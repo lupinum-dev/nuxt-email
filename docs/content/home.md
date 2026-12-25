@@ -22,7 +22,7 @@ features:
     href: $docs.plain-text
   - icon: lucide:mail-check
     title: Outlook-safe primitives
-    description: The built-in E* components handle email structure and styling. Configured applications can add the syntax-highlighted ECodeBlock.
+    description: Fourteen built-in E* components handle email structure and styling, from buttons and columns to Markdown.
     href: $docs.components
   - icon: lucide:eye
     title: Development preview

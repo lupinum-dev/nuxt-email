@@ -29,7 +29,6 @@ type TransformContext = Parameters<NodeTransform>[1]
 
 // `<component :is>` resolves at render; every other tag must be known at build time.
 const DYNAMIC_COMPONENT = 'component'
-const CODE_BLOCK = 'ECodeBlock'
 
 /**
  * A component tag must be an import of the template's script or a registered
@@ -39,8 +38,10 @@ function assertKnownComponent(tag: string, pascal: string, tags: ReadonlySet<str
   if (tag === DYNAMIC_COMPONENT || tags.has(pascal)) return
   const bindings = context.bindingMetadata
   if ([tag, camelize(tag), pascal].some(name => Object.hasOwn(bindings, name))) return
-  if (pascal === CODE_BLOCK) {
-    throw new TypeError(`<ECodeBlock> in ${context.filename} needs the nuxtEmail codeBlock module option.`)
+  if (pascal === 'ECodeBlock') {
+    throw new TypeError(
+      `<ECodeBlock> in ${context.filename} was removed from Nuxt Email. Use a fenced code block in EMarkdown. See https://nuxt-email.lupinum.com/docs/migration`,
+    )
   }
   throw new TypeError(
     `Unknown email component <${tag}> in ${context.filename}. Import it in the template's script or use a registered E* component.`,

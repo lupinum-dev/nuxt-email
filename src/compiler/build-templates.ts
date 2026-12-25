@@ -14,13 +14,6 @@ import { contains } from './directory'
 import { createEmailStyleTable, EMAIL_TAILWIND_CSS, styleTableExpression } from './style-table'
 import { createTailwindTransform } from './transform'
 
-/** An extra module that exports `ECodeBlock`, compiled into the registry. */
-export interface CodeBlockModule {
-  source: string
-  /** Directory its imports resolve from. */
-  resolveDir: string
-}
-
 interface CompileEmailDirectoryOptions {
   /** The email directory (`app/emails`). */
   directory: string
@@ -44,8 +37,6 @@ interface CompileEmailDirectoryOptions {
   /** Keep `#` imports that no alias resolves external, for Nitro (`#imports`). Otherwise they fail the build. */
   externalHashImports?: boolean
   absWorkingDir?: string
-  /** The `ECodeBlock` module: generated source to compile in, or a path that stays external. */
-  codeBlock?: CodeBlockModule | string
 }
 
 export interface CompiledEmailDirectory {
@@ -60,19 +51,19 @@ export interface CompiledEmailDirectory {
 const rendererSource = fileURLToPath(new URL('../runtime/render-email', import.meta.url))
 const runtimeDirectory = fileURLToPath(new URL('../runtime/', import.meta.url))
 const STYLE_TABLE = 'virtual:nuxt-email-style-table'
-const CODE_BLOCK = 'virtual:nuxt-email-code-block'
 
-function virtualModules(placeholder: string, codeBlock: CodeBlockModule | undefined, external: ReadonlySet<string>): Plugin {
+function virtualModules(placeholder: string, renderer: string | undefined): Plugin {
   return {
     name: 'nuxt-email-virtual',
     setup(pluginBuild) {
       pluginBuild.onResolve({ filter: /^virtual:nuxt-email-/ }, ({ path }) => ({ path, namespace: 'nuxt-email' }))
       pluginBuild.onResolve({ filter: /^file:/ }, ({ path }) => ({ path, external: true }))
-      pluginBuild.onResolve({ filter: /.*/ }, ({ path }) => external.has(path) ? { path, external: true } : undefined)
-      pluginBuild.onLoad({ filter: /.*/, namespace: 'nuxt-email' }, ({ path }) => path === STYLE_TABLE
+      pluginBuild.onResolve({ filter: /.*/ }, ({ path }) => path === renderer ? { path, external: true } : undefined)
+      pluginBuild.onLoad({ filter: /.*/, namespace: 'nuxt-email' }, () => ({
         // A free identifier: esbuild keeps it as written, and it is replaced after the build.
-        ? { contents: `export default ${placeholder}`, loader: 'js' }
-        : { contents: codeBlock!.source, resolveDir: codeBlock!.resolveDir, loader: 'js' })
+        contents: `export default ${placeholder}`,
+        loader: 'js',
+      }))
     },
   }
 }
@@ -108,21 +99,14 @@ function aliasPlugin(alias: Readonly<Record<string, string>>, externalHashImport
  * template imports from outside the email directory contributes its classes too.
  */
 export async function compileEmailDirectory(options: CompileEmailDirectoryOptions): Promise<CompiledEmailDirectory> {
-  const { codeBlock } = options
   const directory = resolve(options.directory)
   const workingDirectory = options.absWorkingDir ?? process.cwd()
   const templates = options.templates ?? await discoverEmailTemplates(directory)
-  const external = new Set<string>()
-  if (options.renderer !== undefined) external.add(options.renderer)
-  // The registry imports a module path without its `.ts` extension.
-  if (typeof codeBlock === 'string') external.add(codeBlock.replace(/\.ts$/, ''))
   const entry = generateEmailRendererRegistry(templates, {
     createEmailRenderer: options.renderer ?? rendererSource,
     styleTable: STYLE_TABLE,
-    codeBlock: codeBlock === undefined ? undefined : typeof codeBlock === 'string' ? codeBlock : CODE_BLOCK,
     inspect: options.inspect,
   })
-  const tags = codeBlock === undefined ? EMAIL_TAGS : [...EMAIL_TAGS, 'ECodeBlock']
   const registryFile = join(directory, 'email-registry.js')
   const placeholder = `__NUXT_EMAIL_STYLE_TABLE_${randomUUID().replaceAll('-', '')}__`
 
@@ -139,9 +123,9 @@ export async function compileEmailDirectory(options: CompileEmailDirectoryOption
     logLevel: 'silent',
     ...(options.packages === 'external' ? { packages: 'external' } : { external: options.external ?? ['vue', 'vue/*'] }),
     plugins: [
-      virtualModules(placeholder, typeof codeBlock === 'string' ? undefined : codeBlock, external),
+      virtualModules(placeholder, options.renderer),
       aliasPlugin(options.alias ?? {}, options.externalHashImports ?? false),
-      emailSfcPlugin(directory, { nodeTransforms: [createTailwindTransform({ tags })] }),
+      emailSfcPlugin(directory, { nodeTransforms: [createTailwindTransform({ tags: EMAIL_TAGS })] }),
     ],
   })
 

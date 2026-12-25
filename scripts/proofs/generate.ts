@@ -200,17 +200,21 @@ export function buildEml(options: BuildEmlOptions): string {
 }
 
 interface ProofSpec {
-  /** Template name in `scripts/proofs/emails/`. */
+  /** Output file name. */
   name: string
+  /** Template name in `scripts/proofs/emails/`. */
+  template: string
   props: Record<string, unknown>
 }
 
+const proofKitProps = { firstName: 'Ada', dashboardUrl: 'https://example.invalid/workspaces/northstar' }
 const proofSpecs: ProofSpec[] = [
-  { name: 'proof-kit', props: { firstName: 'Ada', dashboardUrl: 'https://example.invalid/workspaces/northstar' } },
+  { name: 'proof-kit', template: 'proof-kit', props: proofKitProps },
+  { name: 'proof-kit-head-tags', template: 'proof-kit', props: { ...proofKitProps, headTags: true } },
 ]
 
 async function renderProof(renderEmail: (name: string, props: Record<string, unknown>) => Promise<{ html: string, text: string, subject: string }>, spec: ProofSpec): Promise<ProofResult> {
-  const rendered = await renderEmail(spec.name, spec.props)
+  const rendered = await renderEmail(spec.template, spec.props)
   const eml = buildEml({
     subject: rendered.subject,
     html: rendered.html,

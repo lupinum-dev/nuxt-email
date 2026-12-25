@@ -76,18 +76,12 @@ interface FreshConsumerResult {
   nuxtVueVersion: string
   textBytes: number
   timingsMilliseconds: Record<string, number>
-  variant: ConsumerVariant
   vueServerRendererResolution: string
 }
 
-type ConsumerVariant = 'code-block' | 'default'
-
 const executeFile = promisify(execFile)
 const packageRoot = resolve(fileURLToPath(new URL('..', import.meta.url)))
-const fixtureRoots = {
-  'code-block': fileURLToPath(new URL('../test/fixtures/fresh-install', import.meta.url)),
-  'default': fileURLToPath(new URL('../test/fixtures/fresh-install-default', import.meta.url)),
-} satisfies Record<ConsumerVariant, string>
+const fixtureRoot = fileURLToPath(new URL('../test/fixtures/fresh-install', import.meta.url))
 const maximumFreshInstallMilliseconds = 10 * 60 * 1_000
 const textFilePattern = /\.(?:css|d\.ts|html|js|json|map|mjs|mts|txt)$/
 const releaseContract = {
@@ -283,7 +277,7 @@ function assertPackedMetadata(source: PackageManifest, packed: PackageManifest):
   invariant(typeof packed.dependencies?.h3 === 'string', 'Packed preview handlers import h3, so h3 must be a direct runtime dependency')
   invariant(packed.peerDependencies?.nuxt === source.peerDependencies?.nuxt, 'Packed Nuxt peer range differs from package.json')
   invariant(packed.peerDependencies?.vue === source.peerDependencies?.vue, 'Packed Vue peer range differs from package.json')
-  for (const name of ['typescript', 'vue-tsc', '@shikijs/core', '@shikijs/engine-javascript', '@shikijs/langs', '@shikijs/themes']) {
+  for (const name of ['typescript', 'vue-tsc']) {
     invariant(packed.peerDependenciesMeta?.[name]?.optional === true, `Packed ${name} must be an optional peer dependency`)
     invariant(packed.dependencies?.[name] === undefined, `Packed ${name} must not be a runtime dependency`)
   }
@@ -320,6 +314,37 @@ async function readTextOutput(directory: string): Promise<{ paths: string[], tex
     paths: files.map(path => relative(directory, path).replaceAll('\\', '/')),
     text: contents.join('\n'),
   }
+}
+
+/**
+ * The Convex guide tells users to render in a mutation, which runs in Convex's default runtime: a V8
+ * isolate with web globals and no Node API. Bundle the generated registry with the esbuild settings of the
+ * Convex CLI, which fail on a Node import, and render in a context that has only the web globals that the
+ * renderer may use. A Node global such as `Buffer` or `process` fails the render.
+ * The settings are a copy from convex 1.52.0 (`src/bundler/debugBundle.ts`), except the output format. The check
+ * does not see a later change in Convex, so compare them when the guide or Convex changes.
+ */
+async function verifyConvexDefaultRuntime(consumerDirectory: string, installedPackageRoot: string): Promise<void> {
+  const esbuild = pathToFileURL(createRequire(join(installedPackageRoot, 'package.json')).resolve('esbuild')).href
+  await run(process.execPath, ['--input-type=module', '--eval', `
+    import assert from 'node:assert/strict'
+    import vm from 'node:vm'
+    import esbuild from ${JSON.stringify(esbuild)}
+    import { renderEmail } from './generated-emails/index.mjs'
+    const { outputFiles } = await esbuild.build({
+      stdin: { contents: "export { renderEmail } from './generated-emails/index.mjs'", resolveDir: '.' },
+      bundle: true, write: false, platform: 'browser', target: 'esnext', conditions: ['convex', 'module'],
+      define: { 'process.env.NODE_ENV': '"production"' }, minifySyntax: true, minifyIdentifiers: true, keepNames: true,
+      format: 'iife', globalName: 'registry',
+    })
+    const context = vm.createContext({ TextDecoder, TextEncoder, URL, atob, btoa, console })
+    vm.runInContext(outputFiles[0].text, context)
+    const props = { name: 'Ada & Grace', destination: 'https://example.test/?a=1&b=2', items: ['One', 'Two'], brand: 'blue' }
+    for (const [name, input] of [['welcome', props], ['every-component', { url: 'https://example.test/?a=1&b=2' }]]) {
+      const isolated = await context.registry.renderEmail(name, input)
+      assert.deepEqual({ ...isolated }, await renderEmail(name, input), 'The Convex default runtime bundle diverged from Node')
+    }
+  `], consumerDirectory)
 }
 
 async function verifyStandaloneConsumer(consumerDirectory: string, installedPackageRoot: string): Promise<void> {
@@ -369,6 +394,7 @@ async function verifyStandaloneConsumer(consumerDirectory: string, installedPack
     assert.equal(testing.EmailRenderError, errors.EmailRenderError)
     assert.equal(testing.UnknownEmailTemplateError, errors.UnknownEmailTemplateError)
   `], consumerDirectory)
+  await verifyConvexDefaultRuntime(consumerDirectory, installedPackageRoot)
   const check = join(consumerDirectory, 'standalone-types.mts')
   await writeFile(check, `import { renderEmail } from './generated-emails/index.mjs'
 renderEmail('welcome', { name: 'Ada', destination: 'url', items: [] })
@@ -393,7 +419,6 @@ renderEmail('missing', {})
 
 async function verifyFreshConsumer(
   runNumber: number,
-  variant: ConsumerVariant,
   temporaryRoot: string,
   tarballPath: string,
   workspaceStore: string,
@@ -402,16 +427,16 @@ async function verifyFreshConsumer(
   packageManager: string,
 ): Promise<FreshConsumerResult> {
   const freshInstallStartedAt = performance.now()
-  const consumerDirectory = join(temporaryRoot, `fresh-consumer-${runNumber}-${variant}`)
+  const consumerDirectory = join(temporaryRoot, `fresh-consumer-${runNumber}`)
   const timingsMilliseconds: Record<string, number> = {}
   const fixtureMaterializationStartedAt = performance.now()
-  await cp(fixtureRoots[variant], consumerDirectory, { recursive: true })
+  await cp(fixtureRoot, consumerDirectory, { recursive: true })
   timingsMilliseconds.fixtureMaterialization = performance.now() - fixtureMaterializationStartedAt
 
   const consumerManifestPath = join(consumerDirectory, 'package.json')
   const consumerManifest = await readJson<PackageManifest & { dependencies: Record<string, string> }>(consumerManifestPath)
   invariant(consumerManifest.dependencies['@lupinum/nuxt-email'] === 'file:__NUXT_EMAIL_TARBALL__', 'Fresh-install fixture lost its tarball placeholder')
-  invariant(consumerManifest.dependencies.nuxt === '__NUXT_VERSION__' && consumerManifest.dependencies.typescript === '__TYPESCRIPT_VERSION__' && consumerManifest.dependencies.vue === '__VUE_VERSION__', 'Fresh-install fixtures must derive framework versions from package.json')
+  invariant(consumerManifest.dependencies.nuxt === '__NUXT_VERSION__' && consumerManifest.dependencies.typescript === '__TYPESCRIPT_VERSION__' && consumerManifest.dependencies.vue === '__VUE_VERSION__', 'Fresh-install fixture must derive framework versions from package.json')
   Object.assign(consumerManifest.dependencies, frameworks)
   // Consumers live outside the repository, so Corepack would otherwise pick its newest pnpm.
   consumerManifest.packageManager = packageManager
@@ -424,7 +449,7 @@ async function verifyFreshConsumer(
     await writeFile(routePath, `import { defineEventHandler } from 'nuxt/server'\n${await readFile(routePath, 'utf8')}`, 'utf8')
   }
 
-  process.stdout.write(`\n=== Fresh consumer: ${variant}, Nuxt ${frameworks.nuxt}, Vue ${frameworks.vue}, TypeScript ${frameworks.typescript} ===\n`)
+  process.stdout.write(`\n=== Fresh consumer: Nuxt ${frameworks.nuxt}, Vue ${frameworks.vue}, TypeScript ${frameworks.typescript} ===\n`)
   const installStartedAt = performance.now()
   const installArguments = [
     'install',
@@ -441,31 +466,15 @@ async function verifyFreshConsumer(
   const installedPackageRoot = await realpath(join(consumerDirectory, 'node_modules/@lupinum/nuxt-email'))
   invariant(isInside(temporaryRoot, installedPackageRoot), `Fresh install resolved @lupinum/nuxt-email outside its temporary app: ${installedPackageRoot}`)
   invariant(!isInside(packageRoot, installedPackageRoot), 'Fresh install resolved @lupinum/nuxt-email from the source checkout')
-  // Shiki is an optional peer dependency: only the consumer that sets `codeBlock` installs it.
-  // Resolved from the installed package, as its own imports are: pnpm also hoists the dependencies of
-  // other packages to a place that the package can reach.
-  const installedRequire = createRequire(join(installedPackageRoot, 'package.json'))
-  const shikiResolves = ['@shikijs/core', '@shikijs/langs'].map((name) => {
-    try {
-      installedRequire.resolve(name)
-      return true
-    }
-    catch {
-      return false
-    }
-  })
-  invariant(shikiResolves.every(resolves => resolves === (variant === 'code-block')), `The ${variant} consumer ${variant === 'code-block' ? 'cannot resolve' : 'can resolve'} a Shiki package from the installed package`)
   invariant(!(await collectFiles(installedPackageRoot)).some(path => relative(installedPackageRoot, path).startsWith('src/')), 'Installed package contains source files')
 
   const installedManifest = await readJson<PackageManifest>(join(installedPackageRoot, 'package.json'))
   invariant(installedManifest.name === releaseContract.name, 'Installed package name differs from the release contract')
   invariant(installedManifest.version === packedManifest.version, 'Installed package version differs from the packed tarball')
 
-  if (variant === 'default') {
-    const standaloneStartedAt = performance.now()
-    await verifyStandaloneConsumer(consumerDirectory, installedPackageRoot)
-    timingsMilliseconds.standaloneRegistry = performance.now() - standaloneStartedAt
-  }
+  const standaloneStartedAt = performance.now()
+  await verifyStandaloneConsumer(consumerDirectory, installedPackageRoot)
+  timingsMilliseconds.standaloneRegistry = performance.now() - standaloneStartedAt
 
   const publicProbeMarker = 'NUXT_EMAIL_PUBLIC_MODULE_PROBE:'
   const publicProbe = await run(process.execPath, [
@@ -525,13 +534,11 @@ async function verifyFreshConsumer(
 
   const prepare = await run('pnpm', ['exec', 'nuxt', 'prepare'], consumerDirectory)
   timingsMilliseconds.prepare = prepare.durationMilliseconds
-  if (variant === 'code-block') {
-    const tests = await run('pnpm', ['exec', 'vitest', 'run'], consumerDirectory)
-    timingsMilliseconds.tests = tests.durationMilliseconds
-    // The testing guide tells users to check typed tests with this configuration.
-    const testTypes = await run('pnpm', ['exec', 'vue-tsc', '--noEmit', '-p', 'test/tsconfig.json'], consumerDirectory)
-    timingsMilliseconds.testTypes = testTypes.durationMilliseconds
-  }
+  const tests = await run('pnpm', ['exec', 'vitest', 'run'], consumerDirectory)
+  timingsMilliseconds.tests = tests.durationMilliseconds
+  // The testing guide tells users to check typed tests with this configuration.
+  const testTypes = await run('pnpm', ['exec', 'vue-tsc', '--noEmit', '-p', 'test/tsconfig.json'], consumerDirectory)
+  timingsMilliseconds.testTypes = testTypes.durationMilliseconds
   const serverTypes = await run('pnpm', [
     'exec',
     'vue-tsc',
@@ -561,20 +568,9 @@ async function verifyFreshConsumer(
   const serverOutput = await readTextOutput(join(outputDirectory, 'server'))
   const productionText = `${publicOutput.text}\n${serverOutput.text}`
 
-  const templateSentinel = variant === 'code-block'
-    ? 'NUXT_EMAIL_FRESH_TEMPLATE_4D91'
-    : 'NUXT_EMAIL_DEFAULT_TEMPLATE_7C62'
+  const templateSentinel = 'NUXT_EMAIL_FRESH_TEMPLATE_4D91'
   invariant(!publicOutput.text.includes(templateSentinel), 'Email template leaked into the production client bundle')
   invariant(serverOutput.text.includes(templateSentinel), 'Production server bundle omitted the discovered email template')
-  if (variant === 'code-block') {
-    invariant(serverOutput.text.includes('source.ts'), 'Production server bundle omitted the configured TypeScript grammar')
-    invariant(!serverOutput.text.includes('source.python'), 'Production server bundle included an unconfigured Python grammar')
-    invariant(!serverOutput.text.includes('bundle/web'), 'Production server bundle included Shiki full or web registries')
-  }
-  else {
-    invariant(!serverOutput.text.includes('source.ts'), 'Default production bundle included the opt-in TypeScript grammar')
-    invariant(!serverOutput.text.includes('@shikijs'), 'Default production bundle included opt-in Shiki modules')
-  }
   invariant(!productionText.includes('NUXT_EMAIL_FRESH_FIXTURE_ONLY_8B27'), 'Development email fixture leaked into the production bundle')
   invariant(!productionText.includes('NUXT_EMAIL_PREVIEW_PAGE_V01'), 'Development preview page leaked into the production bundle')
   invariant(!productionText.includes('route: \'/__email\''), 'Development preview page route leaked into production')
@@ -644,25 +640,11 @@ async function verifyFreshConsumer(
   invariant(rendered.first.html.includes(templateSentinel), 'Production render omitted the email template sentinel')
   invariant(rendered.first.html.includes('Order 7319 for Ada &amp; Lin'), 'Production render did not escape and render typed props')
   invariant(rendered.first.text.includes('ORDER 7319 FOR ADA & LIN'), 'Production plain text did not preserve the rendered content')
-  if (variant === 'code-block') {
-    invariant(rendered.first.html.includes('data-code-theme="github-dark"'), 'Production render omitted the configured code-block theme')
-    invariant(rendered.first.html.includes('color:#F97583'), 'Production render omitted TypeScript syntax token colors')
-    invariant(rendered.first.html.includes('&lt;ready&gt;'), 'Production code block did not escape source markup')
-    invariant(!rendered.first.html.includes('<ready>'), 'Production code block emitted unescaped source markup')
-    invariant(rendered.first.html.includes('padding:16px'), 'Production code block omitted its email-safe padding')
-    invariant(rendered.first.text.includes('const status: string = "<ready>"'), 'Production plain text omitted the code block')
-    invariant(!rendered.first.text.includes('1const status'), 'Production plain text leaked decorative code line numbers')
-  }
-  else {
-    invariant(!rendered.first.html.includes('data-code-theme='), 'Default production render included the opt-in code component')
-  }
   invariant(rendered.first.text.includes('View order https://example.com/orders/7319'), 'Production plain text did not preserve the email link')
   invariant(rendered.first.subject === 'Order 7319 confirmed', 'Production render did not preserve the computed subject')
-  if (variant === 'code-block') {
-    const tested = await readFile(join(consumerDirectory, 'test-render.json'), 'utf8')
-    invariant(tested === JSON.stringify(rendered.first), 'createTestRenderer diverged from the production render')
-    invariant(/<style>@media[^<]*sm_text-lg/.test(rendered.first.html), 'Production render omitted the Tailwind head rule')
-  }
+  const tested = await readFile(join(consumerDirectory, 'test-render.json'), 'utf8')
+  invariant(tested === JSON.stringify(rendered.first), 'createTestRenderer diverged from the production render')
+  invariant(/<style>@media[^<]*sm_text-lg/.test(rendered.first.html), 'Production render omitted the Tailwind head rule')
 
   const freshInstallMilliseconds = performance.now() - freshInstallStartedAt
   invariant(
@@ -682,7 +664,6 @@ async function verifyFreshConsumer(
     nuxtVueVersion: nuxtVue.version,
     textBytes: Buffer.byteLength(rendered.first.text),
     timingsMilliseconds,
-    variant,
     vueServerRendererResolution: relative(consumerDirectory, vueServerRendererResolution).replaceAll('\\', '/'),
   }
 }
@@ -821,25 +802,22 @@ async function testPackedPackage(): Promise<void> {
     const consumerFailures: Error[] = []
     let runNumber = 0
     for (const frameworks of frameworkTargets) {
-      for (const variant of ['default', 'code-block'] as const) {
-        try {
-          consumers.push(await verifyFreshConsumer(
-            ++runNumber,
-            variant,
-            temporaryRoot,
-            tarballPath,
-            workspaceStore,
-            packedManifest,
-            frameworks,
-            sourceManifest.packageManager,
-          ))
-          process.stdout.write(`  ${variant} consumer passed: Nuxt ${frameworks.nuxt}, Vue ${frameworks.vue}, TypeScript ${frameworks.typescript}\n`)
-        }
-        catch (error) {
-          const failure = new Error(`${variant} consumer failed: Nuxt ${frameworks.nuxt}, Vue ${frameworks.vue}, TypeScript ${frameworks.typescript}`, { cause: error })
-          consumerFailures.push(failure)
-          process.stderr.write(`${failure.message}\n${error instanceof Error ? error.message : String(error)}\n`)
-        }
+      try {
+        consumers.push(await verifyFreshConsumer(
+          ++runNumber,
+          temporaryRoot,
+          tarballPath,
+          workspaceStore,
+          packedManifest,
+          frameworks,
+          sourceManifest.packageManager,
+        ))
+        process.stdout.write(`  Consumer passed: Nuxt ${frameworks.nuxt}, Vue ${frameworks.vue}, TypeScript ${frameworks.typescript}\n`)
+      }
+      catch (error) {
+        const failure = new Error(`Consumer failed: Nuxt ${frameworks.nuxt}, Vue ${frameworks.vue}, TypeScript ${frameworks.typescript}`, { cause: error })
+        consumerFailures.push(failure)
+        process.stderr.write(`${failure.message}\n${error instanceof Error ? error.message : String(error)}\n`)
       }
     }
 
@@ -863,7 +841,6 @@ async function testPackedPackage(): Promise<void> {
       packSeconds: Number((pack.durationMilliseconds / 1_000).toFixed(3)),
       consumers: consumers.map(consumer => ({
         run: consumer.run,
-        variant: consumer.variant,
         nuxt: consumer.nuxtVersion,
         typescript: consumer.typescriptVersion,
         vue: consumer.vueVersion,

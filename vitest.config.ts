@@ -7,7 +7,6 @@ export default defineConfig({
     exclude: [
       ...configDefaults.exclude,
       'test/fixtures/fresh-install/**',
-      'test/fixtures/fresh-install-default/**',
     ],
     fileParallelism: false,
     server: {

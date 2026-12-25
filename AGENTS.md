@@ -59,7 +59,6 @@ the README tells those agents how to add a pointer to it. Keep the
 - Templates and rendering stay on the server. Exclude preview fixtures from production.
 - The active application owns its registry; Nuxt layers do not merge templates.
 - Do not add delivery adapters, send endpoints, recipient policy or a second renderer.
-- Syntax highlighting stays opt-in with a closed language set.
 
 Run focused tests for changed behavior and `pnpm verify` for handoff. Keep the
 docs source in `docs/` and follow `docs/WRITING.md`; update it in the same pull

@@ -9,7 +9,6 @@ interface WelcomeProps {
 defineProps<WelcomeProps>()
 
 const nextSteps = '### What happens next\n\nWe will email you when your order **ships**.'
-const highlightedSource = 'const status: string = "<ready>"'
 </script>
 
 <template>
@@ -28,13 +27,6 @@ const highlightedSource = 'const status: string = "<ready>"'
       </EText>
 
       <EMarkdown :source="nextSteps" />
-
-      <ECodeBlock
-        :code="highlightedSource"
-        language="typescript"
-        line-numbers
-        style="padding:16px"
-      />
 
       <EButton :href="`https://example.com/orders/${orderNumber}`">
         View order

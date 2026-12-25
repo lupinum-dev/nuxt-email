@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process'
 import { cp, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
@@ -137,6 +138,17 @@ renderEmail('missing', {})
     await buildEmailRegistry({ rootDir: temporary, templatesDir: 'app/emails', outDir })
     expect(await readFile(outFile, 'utf8')).toBe(before)
   }, 30_000)
+
+  it('fails with an install hint when the project cannot resolve vue', async () => {
+    const project = await mkdtemp(join(tmpdir(), 'nuxt-email-no-vue-'))
+    try {
+      await cp(fixture, join(project, 'app/emails'), { recursive: true })
+      await expect(buildEmailRegistry({ rootDir: project, outDir: 'generated' })).rejects.toThrow('pnpm add vue')
+    }
+    finally {
+      await rm(project, { recursive: true, force: true })
+    }
+  })
 
   it('rejects generated output inside template sources', async () => {
     await expect(buildEmailRegistry({ rootDir: temporary, outDir: join(directory, 'generated') })).rejects.toThrow('outside')
