@@ -1,0 +1,20 @@
+/* Colours come from the `green` preset of the docs layer (app/app.config.ts). Its green is text on white in links, so
+   it is darker here for contrast. */
+:root {
+  --primary: light-dark(#00824a, #00dc82);
+  --ring: light-dark(#00824a, #00dc82);
+}
+
+/* Filled buttons keep the Nuxt green in both modes. */
+.docs-button.is-primary {
+  --primary: #00dc82;
+  --primary-foreground: #020420;
+}
+
+/* Code panels follow the slate page. */
+.docs-shell,
+.docs-landing {
+  --ginko-code-bg: oklch(20.8% 0.042 265.755);
+  --ginko-code-frame: oklch(24.5% 0.042 263);
+  --docs-code-line: oklch(31% 0.042 260);
+}

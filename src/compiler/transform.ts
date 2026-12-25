@@ -40,7 +40,7 @@ function assertKnownComponent(tag: string, pascal: string, tags: ReadonlySet<str
   if ([tag, camelize(tag), pascal].some(name => Object.hasOwn(bindings, name))) return
   if (pascal === 'ECodeBlock') {
     throw new TypeError(
-      `<ECodeBlock> in ${context.filename} was removed from Nuxt Email. Use a fenced code block in EMarkdown. See https://nuxt-email.lupinum.com/docs/reference/migration`,
+      `<ECodeBlock> in ${context.filename} was removed from Nuxt Email. Use a fenced code block in EMarkdown. See https://nuxt-email.lupinum.com/docs/migration`,
     )
   }
   throw new TypeError(
