@@ -110,17 +110,17 @@ importers:
   docs:
     dependencies:
       '@lupinum/ginko':
-        specifier: 0.19.1
-        version: 0.19.1(@nuxt/schema@4.7.1)(beautiful-mermaid@1.1.3)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(katex@0.19.1)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(a3a7bd076d1e3285547fcc1ced1871ca))(oxc-parser@0.143.0)(rolldown@1.6.0)(shiki@4.8.2)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))(vue@3.5.46(typescript@5.9.3))
+        specifier: 0.20.0
+        version: 0.20.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(a3a7bd076d1e3285547fcc1ced1871ca))(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))(vue@3.5.46(typescript@5.9.3))
       '@lupinum/ginko-content':
-        specifier: 0.19.1
-        version: 0.19.1(@lupinum/ginko@0.19.1(@nuxt/schema@4.7.1)(beautiful-mermaid@1.1.3)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(katex@0.19.1)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(a3a7bd076d1e3285547fcc1ced1871ca))(oxc-parser@0.143.0)(rolldown@1.6.0)(shiki@4.8.2)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))(vue@3.5.46(typescript@5.9.3)))(beautiful-mermaid@1.1.3)(katex@0.19.1)(sharp@0.35.5(@types/node@24.19.2))
+        specifier: 0.20.0
+        version: 0.20.0(@lupinum/ginko@0.20.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(a3a7bd076d1e3285547fcc1ced1871ca))(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))(vue@3.5.46(typescript@5.9.3)))(sharp@0.35.5(@types/node@24.19.2))
       '@lupinum/ginko-docs':
-        specifier: 0.19.1
-        version: 0.19.1(681998d67af52509d067be2d6c7240f3)
+        specifier: 0.20.0
+        version: 0.20.0(a8c00c9bc7ba628f5e01f24674c3f45e)
       '@lupinum/ginko-i18n':
-        specifier: 0.19.1
-        version: 0.19.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(a3a7bd076d1e3285547fcc1ced1871ca))(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))
+        specifier: 0.20.0
+        version: 0.20.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(a3a7bd076d1e3285547fcc1ced1871ca))(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))
       nuxt:
         specifier: 4.7.1
         version: 4.7.1(a3a7bd076d1e3285547fcc1ced1871ca)
@@ -431,25 +431,53 @@ packages:
   '@colordx/core@7.3.0':
     resolution: {integrity: sha512-LVzTTPhX7wpy7TkGjouA9zbbCBIw92RGm7ZQqSKFE0oYE3sMx2FGXz90eVpgw7k/+wrrY+qJ86nHXifZWMS5jA==}
 
-  '@comark/vue@0.9.2':
-    resolution: {integrity: sha512-6pVb087eSYmbCcVXnBN7Uewjh7+AuZihiqHZzmkyK2i8UvgRoaTXdECXof/orjAxDxt8HFndeBWFhk0A7prUaA==}
+  '@comark/plugin-beautiful-mermaid@0.11.0':
+    resolution: {integrity: sha512-orqXk7OJ2ihME9yKipdoK2kyZYt4cYW2YBOnLw7mUT+CCcuEbrp2s7VJOLnnEq/+D9AnZg7aiGUrvBtLr6yP9w==}
     peerDependencies:
-      '@nuxt/kit': ^4.6.3
-      '@nuxt/schema': ^4.6.3
-      beautiful-mermaid: ^1.1.3
-      katex: ^0.19.1
-      shiki: ^4.6.0
+      '@angular/core': '>=21.0.0 <23.0.0'
+      react: ^19.3.0
+      svelte: ^5.57.1
+      vue: ^3.5.43
+    peerDependenciesMeta:
+      '@angular/core':
+        optional: true
+      react:
+        optional: true
+      svelte:
+        optional: true
+      vue:
+        optional: true
+
+  '@comark/plugin-katex@0.11.0':
+    resolution: {integrity: sha512-qBX1HFSt6DTobYfhKaeLrG0TBCcZUwOBwEPApNL1XdvoDGEzTRu7XM/a25Sr9mqfbCOD7ZSgiF3d3qNjpWa2vw==}
+    peerDependencies:
+      '@angular/core': '>=21.0.0 <23.0.0'
+      react: ^19.3.0
+      svelte: ^5.57.1
+      vue: ^3.5.43
+    peerDependenciesMeta:
+      '@angular/core':
+        optional: true
+      react:
+        optional: true
+      svelte:
+        optional: true
+      vue:
+        optional: true
+
+  '@comark/plugin-shiki@0.11.0':
+    resolution: {integrity: sha512-G2NaW+SnEzu3hwch1hqIuz5nF3KMc+vWamlkgsVIRp2v26IsjNXl2RJEJQA6tqsi7Yao7G9wpYzvui5DqmuCpg==}
+
+  '@comark/vue@0.11.0':
+    resolution: {integrity: sha512-DOxfj+liKCRD9VwIPQ4adyurYtGKpX0OF1mI9HXSVAg3MoYDuQSmEz+1nFm8P4odGQOtn+h9fOpYtFCddYfrsg==}
+    peerDependencies:
+      '@nuxt/kit': ^4.6.3 || ^5.0.0-0
+      '@nuxt/schema': ^4.6.3 || ^5.0.0-0
       vue: ^3.5.43
     peerDependenciesMeta:
       '@nuxt/kit':
         optional: true
       '@nuxt/schema':
-        optional: true
-      beautiful-mermaid:
-        optional: true
-      katex:
-        optional: true
-      shiki:
         optional: true
 
   '@csstools/css-tokenizer@4.0.3':
@@ -930,45 +958,45 @@ packages:
   '@kwsites/promise-deferred@1.1.1':
     resolution: {integrity: sha512-GaHYm+c0O9MjZRu0ongGBRbinu8gVAMd2UZjji6jVmqKtZluZnptXGWhz1E8j8D2HJ3f/yMxKAUC0b+57wncIw==}
 
-  '@lupinum/ginko-components@0.19.2':
-    resolution: {integrity: sha512-S09XpJSYjzzM7Yb7A8HbB6onajlg1zJnnVVFLCXRmhaX0LCC0xh2fXyLlHQGhPYOW/zOs173UG9nzD0GnnulVg==}
+  '@lupinum/ginko-components@0.20.0':
+    resolution: {integrity: sha512-MksNf4h6wpGLIln7Ofz4xaygCZ2c7UDHYnX2Kmw6K2mm4ZhQ17IvZ8Uy3L1GQqc0Dp6ePxyhhWfAIZCGQTjAYA==}
     engines: {node: ^22.22.3 || ^24.15.0 || ^26.0.0}
     peerDependencies:
-      '@lupinum/ginko': ^0.19.2
-      '@lupinum/ginko-i18n': ^0.19.2
+      '@lupinum/ginko': ^0.20.0
+      '@lupinum/ginko-i18n': ^0.20.0
       nuxt: ^4.6.0 || ^5.0.0-0
       vue: ^3.5.0
 
-  '@lupinum/ginko-content@0.19.1':
-    resolution: {integrity: sha512-nt/J3SYJ00sOxJHxwS3rZO2wGV/Enhts5uxlyx5pnZJ/FdzhSyc8YLtrpBRm4yYWKS0DVW59Asij5vx/jngJMA==}
-    engines: {node: ^22.18.0 || ^24.0.0 || ^26.0.0}
+  '@lupinum/ginko-content@0.20.0':
+    resolution: {integrity: sha512-UhrnV+Oyd4L2X+UDNWXCDfSlkY1hZudksoX9hDtrSBamLYwvzIE7FuAPFadHJPgHgu5knkafJZZBxG+m7LcL+Q==}
+    engines: {node: ^22.22.3 || ^24.15.0 || ^26.0.0}
     peerDependencies:
-      '@lupinum/ginko': ^0.19.1
+      '@lupinum/ginko': ^0.20.0
       sharp: 0.35.5
     peerDependenciesMeta:
       sharp:
         optional: true
 
-  '@lupinum/ginko-docs@0.19.1':
-    resolution: {integrity: sha512-+kc0UXmeGLrn82STd7S0TrHFdWMEUJHELE8o0q8Sg3xCJvZHOrMm3KF+1fOIg6QiVRiZ0ydcPy+w00lWata6Uw==}
-    engines: {node: ^22.18.0 || ^24.0.0 || ^26.0.0}
+  '@lupinum/ginko-docs@0.20.0':
+    resolution: {integrity: sha512-T6iej5xF6tf2n5m5df0ZBWjqgK28xGR+Pc1hQvynn4REszjJTRI5Ji58aOu3SF6UhNRXdY30wEuFAPtQCN0+gg==}
+    engines: {node: ^22.22.3 || ^24.15.0 || ^26.0.0}
     peerDependencies:
-      '@lupinum/ginko': ^0.19.1
-      '@lupinum/ginko-content': ^0.19.1
-      '@lupinum/ginko-i18n': ^0.19.1
+      '@lupinum/ginko': ^0.20.0
+      '@lupinum/ginko-content': ^0.20.0
+      '@lupinum/ginko-i18n': ^0.20.0
       nuxt: ^4.6.0 || ^5.0.0-0
       vue: ^3.5.0
 
-  '@lupinum/ginko-i18n@0.19.1':
-    resolution: {integrity: sha512-IUbOe8zkfpUdc29gFG/NoTMg+pRcwdIY9a242n5so6t9KC7nsRDQtIDetj408I+TzwWJT+nMpi6OicUL/dnWHw==}
-    engines: {node: ^22.18.0 || ^24.0.0 || ^26.0.0}
+  '@lupinum/ginko-i18n@0.20.0':
+    resolution: {integrity: sha512-tuz0Oi5TcWUEfcB+7By4asAF/GzD8T1q5zY2ixMOiObHMeiQHU+hYf+E+muPfgZon3HZcuRHxUFqRpHS5uE4YA==}
+    engines: {node: ^22.22.3 || ^24.15.0 || ^26.0.0}
     hasBin: true
     peerDependencies:
       nuxt: ^4.6.0 || ^5.0.0-0
 
-  '@lupinum/ginko@0.19.1':
-    resolution: {integrity: sha512-EznKm4pP732vcdN9gifiBP0GnywBLt9AcawdXx4ACudvG5IDNNIX9LmoK5JbjWcFv5582lAlb9gNmwOlcLVlnQ==}
-    engines: {node: ^22.18.0 || ^24.0.0 || ^26.0.0}
+  '@lupinum/ginko@0.20.0':
+    resolution: {integrity: sha512-e3Ea/Gp2wociYNInuCrgmNlSwqU4kqU+RsMyv3BPsr/Tzgi+kEWAiXVVtsyIIIsxTQ4YvMepBlD1AKGd7lgbXg==}
+    engines: {node: ^22.22.3 || ^24.15.0 || ^26.0.0}
     hasBin: true
     peerDependencies:
       nuxt: ^4.6.0 || ^5.0.0-0
@@ -3123,22 +3151,8 @@ packages:
     resolution: {integrity: sha512-rwHwUfXL40Chm1r08yrhU3qpUvdVlgkKNeyeGPOxnW8/SyVDvgRaed/Uz54AqWNaTCAThlj6QAs3TZcKI0xDEw==}
     engines: {node: '>=0.10.0'}
 
-  comark@0.9.2:
-    resolution: {integrity: sha512-Sasiin9ormF9P6/0shrCZCPqJrZ14ICXbgU9UBJqBkqhF3ppqaAp56CYLx4cCSK4Q9BA9vMycoS6j2AZtYozUg==}
-    peerDependencies:
-      beautiful-mermaid: ^1.1.3
-      katex: ^0.19.1
-      rangi: ^2.2.0
-      shiki: ^4.6.0
-    peerDependenciesMeta:
-      beautiful-mermaid:
-        optional: true
-      katex:
-        optional: true
-      rangi:
-        optional: true
-      shiki:
-        optional: true
+  comark@0.11.0:
+    resolution: {integrity: sha512-4BjwRJIK0PkDv3/7BfK0NbRcscyRgT2iaKFmm3cAmB5k+c5Y7gfqhVDbuJ1WokR9oFogWDMCLrvZgxq29XcwIw==}
 
   comma-separated-tokens@2.0.3:
     resolution: {integrity: sha512-Fu4hJdvzeylCfQPp9SGWidpzrMs7tTrlu6Vb8XGaRGck8QSNZJJp538Wrb60Lax4fPwR64ViY468OIUTbRlGZg==}
@@ -6559,18 +6573,32 @@ snapshots:
 
   '@colordx/core@7.3.0': {}
 
-  '@comark/vue@0.9.2(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0))))(@nuxt/schema@4.7.1)(beautiful-mermaid@1.1.3)(katex@0.19.1)(shiki@4.8.2)(vue@3.5.46(typescript@5.9.3))':
+  '@comark/plugin-beautiful-mermaid@0.11.0(vue@3.5.46(typescript@5.9.3))':
     dependencies:
-      comark: 0.9.2(beautiful-mermaid@1.1.3)(katex@0.19.1)(shiki@4.8.2)
+      beautiful-mermaid: 1.1.3
+      comark: 0.11.0
+    optionalDependencies:
+      vue: 3.5.46(typescript@5.9.3)
+
+  '@comark/plugin-katex@0.11.0(vue@3.5.46(typescript@5.9.3))':
+    dependencies:
+      comark: 0.11.0
+      katex: 0.19.1
+    optionalDependencies:
+      vue: 3.5.46(typescript@5.9.3)
+
+  '@comark/plugin-shiki@0.11.0':
+    dependencies:
+      comark: 0.11.0
+      shiki: 4.8.2
+
+  '@comark/vue@0.11.0(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0))))(@nuxt/schema@4.7.1)(vue@3.5.46(typescript@5.9.3))':
+    dependencies:
+      comark: 0.11.0
       vue: 3.5.46(typescript@5.9.3)
     optionalDependencies:
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))
       '@nuxt/schema': 4.7.1
-      beautiful-mermaid: 1.1.3
-      katex: 0.19.1
-      shiki: 4.8.2
-    transitivePeerDependencies:
-      - rangi
 
   '@csstools/css-tokenizer@4.0.3': {}
 
@@ -7018,10 +7046,10 @@ snapshots:
 
   '@kwsites/promise-deferred@1.1.1': {}
 
-  '@lupinum/ginko-components@0.19.2(06ca672e8bb7476683067ca0233fa5fa)':
+  '@lupinum/ginko-components@0.20.0(691f32715677b253c5afdb9d24237213)':
     dependencies:
-      '@lupinum/ginko': 0.19.1(@nuxt/schema@4.7.1)(beautiful-mermaid@1.1.3)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(katex@0.19.1)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(a3a7bd076d1e3285547fcc1ced1871ca))(oxc-parser@0.143.0)(rolldown@1.6.0)(shiki@4.8.2)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))(vue@3.5.46(typescript@5.9.3))
-      '@lupinum/ginko-i18n': 0.19.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(a3a7bd076d1e3285547fcc1ced1871ca))(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))
+      '@lupinum/ginko': 0.20.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(a3a7bd076d1e3285547fcc1ced1871ca))(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))(vue@3.5.46(typescript@5.9.3))
+      '@lupinum/ginko-i18n': 0.20.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(a3a7bd076d1e3285547fcc1ced1871ca))(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))
       nuxt: 4.7.1(a3a7bd076d1e3285547fcc1ced1871ca)
       vue: 3.5.46(typescript@5.9.3)
@@ -7037,34 +7065,32 @@ snapshots:
       - rolldown
       - unplugin
 
-  '@lupinum/ginko-content@0.19.1(@lupinum/ginko@0.19.1(@nuxt/schema@4.7.1)(beautiful-mermaid@1.1.3)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(katex@0.19.1)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(a3a7bd076d1e3285547fcc1ced1871ca))(oxc-parser@0.143.0)(rolldown@1.6.0)(shiki@4.8.2)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))(vue@3.5.46(typescript@5.9.3)))(beautiful-mermaid@1.1.3)(katex@0.19.1)(sharp@0.35.5(@types/node@24.19.2))':
+  '@lupinum/ginko-content@0.20.0(@lupinum/ginko@0.20.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(a3a7bd076d1e3285547fcc1ced1871ca))(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))(vue@3.5.46(typescript@5.9.3)))(sharp@0.35.5(@types/node@24.19.2))':
     dependencies:
-      '@lupinum/ginko': 0.19.1(@nuxt/schema@4.7.1)(beautiful-mermaid@1.1.3)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(katex@0.19.1)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(a3a7bd076d1e3285547fcc1ced1871ca))(oxc-parser@0.143.0)(rolldown@1.6.0)(shiki@4.8.2)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))(vue@3.5.46(typescript@5.9.3))
-      comark: 0.9.2(beautiful-mermaid@1.1.3)(katex@0.19.1)(shiki@4.8.2)
+      '@comark/plugin-shiki': 0.11.0
+      '@lupinum/ginko': 0.20.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(a3a7bd076d1e3285547fcc1ced1871ca))(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))(vue@3.5.46(typescript@5.9.3))
+      comark: 0.11.0
       js-yaml: 4.3.2
       shiki: 4.8.2
     optionalDependencies:
       sharp: 0.35.5(@types/node@24.19.2)
-    transitivePeerDependencies:
-      - beautiful-mermaid
-      - katex
-      - rangi
 
-  '@lupinum/ginko-docs@0.19.1(681998d67af52509d067be2d6c7240f3)':
+  '@lupinum/ginko-docs@0.20.0(a8c00c9bc7ba628f5e01f24674c3f45e)':
     dependencies:
-      '@comark/vue': 0.9.2(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0))))(@nuxt/schema@4.7.1)(beautiful-mermaid@1.1.3)(katex@0.19.1)(shiki@4.8.2)(vue@3.5.46(typescript@5.9.3))
+      '@comark/plugin-beautiful-mermaid': 0.11.0(vue@3.5.46(typescript@5.9.3))
+      '@comark/plugin-katex': 0.11.0(vue@3.5.46(typescript@5.9.3))
       '@iconify-json/lucide': 1.2.169
       '@iconify/utils': 3.1.8
-      '@lupinum/ginko': 0.19.1(@nuxt/schema@4.7.1)(beautiful-mermaid@1.1.3)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(katex@0.19.1)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(a3a7bd076d1e3285547fcc1ced1871ca))(oxc-parser@0.143.0)(rolldown@1.6.0)(shiki@4.8.2)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))(vue@3.5.46(typescript@5.9.3))
-      '@lupinum/ginko-components': 0.19.2(06ca672e8bb7476683067ca0233fa5fa)
-      '@lupinum/ginko-content': 0.19.1(@lupinum/ginko@0.19.1(@nuxt/schema@4.7.1)(beautiful-mermaid@1.1.3)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(katex@0.19.1)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(a3a7bd076d1e3285547fcc1ced1871ca))(oxc-parser@0.143.0)(rolldown@1.6.0)(shiki@4.8.2)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))(vue@3.5.46(typescript@5.9.3)))(beautiful-mermaid@1.1.3)(katex@0.19.1)(sharp@0.35.5(@types/node@24.19.2))
-      '@lupinum/ginko-i18n': 0.19.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(a3a7bd076d1e3285547fcc1ced1871ca))(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))
+      '@lupinum/ginko': 0.20.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(a3a7bd076d1e3285547fcc1ced1871ca))(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))(vue@3.5.46(typescript@5.9.3))
+      '@lupinum/ginko-components': 0.20.0(691f32715677b253c5afdb9d24237213)
+      '@lupinum/ginko-content': 0.20.0(@lupinum/ginko@0.20.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(a3a7bd076d1e3285547fcc1ced1871ca))(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))(vue@3.5.46(typescript@5.9.3)))(sharp@0.35.5(@types/node@24.19.2))
+      '@lupinum/ginko-i18n': 0.20.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(a3a7bd076d1e3285547fcc1ced1871ca))(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))
-      beautiful-mermaid: 1.1.3
       katex: 0.19.1
       nuxt: 4.7.1(a3a7bd076d1e3285547fcc1ced1871ca)
       vue: 3.5.46(typescript@5.9.3)
     transitivePeerDependencies:
+      - '@angular/core'
       - '@nuxt/schema'
       - confbox
       - dotenv
@@ -7073,12 +7099,12 @@ snapshots:
       - magic-string
       - mlly
       - oxc-parser
-      - rangi
+      - react
       - rolldown
-      - shiki
+      - svelte
       - unplugin
 
-  '@lupinum/ginko-i18n@0.19.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(a3a7bd076d1e3285547fcc1ced1871ca))(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))':
+  '@lupinum/ginko-i18n@0.20.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(a3a7bd076d1e3285547fcc1ced1871ca))(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))':
     dependencies:
       '@formatjs/icu-messageformat-parser': 3.5.23
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))
@@ -7095,30 +7121,26 @@ snapshots:
       - rolldown
       - unplugin
 
-  '@lupinum/ginko@0.19.1(@nuxt/schema@4.7.1)(beautiful-mermaid@1.1.3)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(katex@0.19.1)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(a3a7bd076d1e3285547fcc1ced1871ca))(oxc-parser@0.143.0)(rolldown@1.6.0)(shiki@4.8.2)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))(vue@3.5.46(typescript@5.9.3))':
+  '@lupinum/ginko@0.20.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(a3a7bd076d1e3285547fcc1ced1871ca))(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))(vue@3.5.46(typescript@5.9.3))':
     dependencies:
-      '@comark/vue': 0.9.2(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0))))(@nuxt/schema@4.7.1)(beautiful-mermaid@1.1.3)(katex@0.19.1)(shiki@4.8.2)(vue@3.5.46(typescript@5.9.3))
-      '@lupinum/ginko-i18n': 0.19.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(a3a7bd076d1e3285547fcc1ced1871ca))(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))
+      '@comark/vue': 0.11.0(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0))))(@nuxt/schema@4.7.1)(vue@3.5.46(typescript@5.9.3))
+      '@lupinum/ginko-i18n': 0.20.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(a3a7bd076d1e3285547fcc1ced1871ca))(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.143.0)(rolldown@1.6.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.68.8)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)))
       '@zbsearch/stemmers': 4.0.4
-      comark: 0.9.2(beautiful-mermaid@1.1.3)(katex@0.19.1)(shiki@4.8.2)
+      comark: 0.11.0
       minisearch: 7.2.0
       nuxt: 4.7.1(a3a7bd076d1e3285547fcc1ced1871ca)
       vue: 3.5.46(typescript@5.9.3)
     transitivePeerDependencies:
       - '@nuxt/schema'
-      - beautiful-mermaid
       - confbox
       - dotenv
       - giget
       - jiti
-      - katex
       - magic-string
       - mlly
       - oxc-parser
-      - rangi
       - rolldown
-      - shiki
       - unplugin
 
   '@manypkg/find-root@3.1.0':
@@ -10438,17 +10460,13 @@ snapshots:
 
   cluster-key-slot@1.1.1: {}
 
-  comark@0.9.2(beautiful-mermaid@1.1.3)(katex@0.19.1)(shiki@4.8.2):
+  comark@0.11.0:
     dependencies:
       character-entities: 2.0.2
       character-entities-legacy: 3.0.0
       js-yaml: 4.3.2
       linkify-it: 6.1.2
       markdown-exit: 2.1.3
-    optionalDependencies:
-      beautiful-mermaid: 1.1.3
-      katex: 0.19.1
-      shiki: 4.8.2
 
   comma-separated-tokens@2.0.3: {}
 
