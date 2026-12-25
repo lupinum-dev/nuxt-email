@@ -6,7 +6,7 @@ defineProps<{ name: string }>()
 
 <template>
   <EEmail
-    subject="Hello"
+    :subject="`Hello ${name}`"
     lang="en"
   >
     <EText>Hello {{ name }}</EText>

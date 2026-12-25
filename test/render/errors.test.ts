@@ -9,6 +9,12 @@ beforeAll(async () => {
   renderEmail = (await buildEmails(`${fixtures}/errors`)).renderEmail
 })
 
+// A name with a line break must not start another header in a client that writes the subject as it is.
+it('writes the subject on one line', async () => {
+  const { subject } = await renderEmail('greeting', { name: 'Ada\r\nBcc: other@example.com\0' })
+  expect(subject).toBe('Hello Ada Bcc: other@example.com ')
+})
+
 describe('renderEmail errors', () => {
   it('throws UnknownEmailTemplateError directly for an unknown name', async () => {
     const error = await renderEmail('missing').catch((value: unknown) => value)

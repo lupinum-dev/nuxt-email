@@ -127,7 +127,8 @@ export const EEmail = defineComponent({
       const { lang, dir } = props
       if (typeof lang !== 'string' || lang.trim().length === 0) throw new TypeError('EEmail lang must be a non-empty string')
       assertSafeEmailAttributes('EEmail', attrs)
-      state.subject = props.subject
+      // A subject is one header line: a line break from a prop could start another header.
+      state.subject = props.subject.replace(/\p{Cc}+/gu, ' ')
       state.text = props.text
       return h('html', { dir, lang }, [
         h('head', [
