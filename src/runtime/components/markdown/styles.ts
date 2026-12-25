@@ -122,7 +122,7 @@ export const styles: StylesType = {
   bold,
   italic,
   link,
-  codeBlock: { ...codeBlock, wordWrap: 'break-word' },
+  codeBlock: { ...codeBlock, whiteSpace: 'pre-wrap', wordWrap: 'break-word' },
   codeInline: { ...codeInline, wordWrap: 'break-word' },
   p: emptyStyle,
   li: emptyStyle,
