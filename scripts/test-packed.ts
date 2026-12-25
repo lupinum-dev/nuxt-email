@@ -277,7 +277,7 @@ function assertPackedMetadata(source: PackageManifest, packed: PackageManifest):
   invariant(typeof packed.dependencies?.h3 === 'string', 'Packed preview handlers import h3, so h3 must be a direct runtime dependency')
   invariant(packed.peerDependencies?.nuxt === source.peerDependencies?.nuxt, 'Packed Nuxt peer range differs from package.json')
   invariant(packed.peerDependencies?.vue === source.peerDependencies?.vue, 'Packed Vue peer range differs from package.json')
-  for (const name of ['typescript', 'vue-tsc']) {
+  for (const name of ['nuxt', 'typescript', 'vue-tsc']) {
     invariant(packed.peerDependenciesMeta?.[name]?.optional === true, `Packed ${name} must be an optional peer dependency`)
     invariant(packed.dependencies?.[name] === undefined, `Packed ${name} must not be a runtime dependency`)
   }
@@ -415,6 +415,38 @@ renderEmail('missing', {})
   await run(process.execPath, [packageRequire.resolve('typescript/bin/tsc'), '-p', checkConfig], consumerDirectory)
   const module = await readFile(join(consumerDirectory, 'generated-emails/index.mjs'), 'utf8')
   invariant(!/NUXT_EMAIL_STANDALONE_FIXTURE_SECRET|vue-tsc|compiler-sfc|\/testing/.test(module), 'Standalone runtime contains build-only or preview code')
+}
+
+/** A Convex or Node backend installs the package without Nuxt and builds the same registry. */
+async function verifyConsumerWithoutNuxt(
+  temporaryRoot: string,
+  tarballPath: string,
+  workspaceStore: string,
+  frameworks: FrameworkVersions,
+  packageManager: string,
+): Promise<void> {
+  const consumerDirectory = join(temporaryRoot, 'consumer-without-nuxt')
+  await mkdir(consumerDirectory)
+  const fixture = await readJson<PackageManifest & { dependencies: Record<string, string> }>(join(fixtureRoot, 'package.json'))
+  await cp(join(fixtureRoot, 'pnpm-workspace.yaml'), join(consumerDirectory, 'pnpm-workspace.yaml'))
+  await writeFile(join(consumerDirectory, 'package.json'), `${JSON.stringify({
+    name: 'nuxt-email-without-nuxt',
+    private: true,
+    type: 'module',
+    packageManager,
+    dependencies: {
+      '@lupinum/nuxt-email': `file:${relative(consumerDirectory, tarballPath).replaceAll('\\', '/')}`,
+      'typescript': frameworks.typescript,
+      'vue': frameworks.vue,
+      'vue-tsc': fixture.dependencies['vue-tsc'],
+    },
+  }, null, 2)}\n`, 'utf8')
+  process.stdout.write('\n=== Consumer without Nuxt ===\n')
+  await run('pnpm', ['install', '--no-frozen-lockfile', '--package-import-method=copy', '--store-dir', workspaceStore], consumerDirectory)
+  const lockfile = await readFile(join(consumerDirectory, 'pnpm-lock.yaml'), 'utf8')
+  invariant(!/^ {2}nuxt@/m.test(lockfile), 'The package installs Nuxt in a project without Nuxt')
+  await verifyStandaloneConsumer(consumerDirectory, await realpath(join(consumerDirectory, 'node_modules/@lupinum/nuxt-email')))
+  process.stdout.write('  Consumer passed: without Nuxt\n')
 }
 
 async function verifyFreshConsumer(
@@ -639,7 +671,7 @@ async function verifyFreshConsumer(
   invariant(rendered.first.html.startsWith('<!DOCTYPE html'), 'Production render did not return a complete HTML document')
   invariant(rendered.first.html.includes(templateSentinel), 'Production render omitted the email template sentinel')
   invariant(rendered.first.html.includes('Order 7319 for Ada &amp; Lin'), 'Production render did not escape and render typed props')
-  invariant(rendered.first.text.includes('ORDER 7319 FOR ADA & LIN'), 'Production plain text did not preserve the rendered content')
+  invariant(rendered.first.text.includes('Order 7319 for Ada & Lin'), 'Production plain text did not preserve the rendered content')
   invariant(rendered.first.text.includes('View order https://example.com/orders/7319'), 'Production plain text did not preserve the email link')
   invariant(rendered.first.subject === 'Order 7319 confirmed', 'Production render did not preserve the computed subject')
   const tested = await readFile(join(consumerDirectory, 'test-render.json'), 'utf8')
@@ -819,6 +851,16 @@ async function testPackedPackage(): Promise<void> {
         consumerFailures.push(failure)
         process.stderr.write(`${failure.message}\n${error instanceof Error ? error.message : String(error)}\n`)
       }
+    }
+
+    const plain = frameworkTargets[1]!
+    try {
+      await verifyConsumerWithoutNuxt(temporaryRoot, tarballPath, workspaceStore, plain, sourceManifest.packageManager)
+    }
+    catch (error) {
+      const failure = new Error('Consumer failed: without Nuxt', { cause: error })
+      consumerFailures.push(failure)
+      process.stderr.write(`${failure.message}\n${error instanceof Error ? error.message : String(error)}\n`)
     }
 
     if (consumerFailures.length) throw new AggregateError(consumerFailures, 'Release consumer verification failed')

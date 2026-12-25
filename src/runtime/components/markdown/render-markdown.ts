@@ -118,7 +118,14 @@ export function renderMarkdown(
     }${styleAttribute(finalStyles.link)}>${text}</a>`
   }
 
-  renderer.listitem = ({ tokens, loose }) => {
+  renderer.listitem = ({ checked, loose, task, tokens }) => {
+    if (task) {
+      // Email clients do not support checkboxes, so a task keeps its Markdown marker as text.
+      const marker = `[${checked ? 'x' : ' '}] `
+      const first = tokens[0]
+      const inline = first && 'tokens' in first && first.tokens ? first.tokens : tokens
+      inline.unshift({ type: 'text', raw: marker, text: marker })
+    }
     const hasNestedList = tokens.some(token => token.type === 'list')
     const text = loose || hasNestedList
       ? renderer.parser.parse(tokens)

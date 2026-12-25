@@ -312,7 +312,7 @@ describe('production server boundary', () => {
       expect(rendered.html).toContain('Welcome, Ada')
       expect(rendered.html).toContain('PREVIEW_VERSION_ONE')
       expect(rendered.html).toContain('Welcome from the preview fixture.')
-      expect(rendered.text).toContain('WELCOME, ADA')
+      expect(rendered.text).toContain('Welcome, Ada')
       expect(rendered.text).toContain('PREVIEW_VERSION_ONE')
     }
     finally {

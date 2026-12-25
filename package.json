@@ -83,6 +83,9 @@
     "vue-tsc": "^3.3.3"
   },
   "peerDependenciesMeta": {
+    "nuxt": {
+      "optional": true
+    },
     "typescript": {
       "optional": true
     },

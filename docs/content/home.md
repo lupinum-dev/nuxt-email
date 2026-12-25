@@ -44,7 +44,7 @@ defineProps<{ name: string, actionUrl: string }>()
     <EContainer class="rounded-lg bg-white p-8">
       <EHeading class="text-2xl font-semibold text-slate-900">Welcome, {{ name }}</EHeading>
       <EText class="text-slate-600">Your account is ready.</EText>
-      <EButton :href="actionUrl" class="rounded-md bg-emerald-600 px-5 py-3 text-white">Open dashboard</EButton>
+      <EButton :href="actionUrl" class="rounded-md bg-emerald-700 px-5 py-3 text-white">Open dashboard</EButton>
     </EContainer>
   </EEmail>
 </template>
