@@ -10,10 +10,10 @@
     "typecheck": "nuxt prepare && vue-tsc --noEmit"
   },
   "dependencies": {
-    "@lupinum/ginko": "0.19.1",
-    "@lupinum/ginko-content": "0.19.1",
-    "@lupinum/ginko-docs": "0.19.1",
-    "@lupinum/ginko-i18n": "0.19.1",
+    "@lupinum/ginko": "0.20.0",
+    "@lupinum/ginko-content": "0.20.0",
+    "@lupinum/ginko-docs": "0.20.0",
+    "@lupinum/ginko-i18n": "0.20.0",
     "nuxt": "4.7.1",
     "vue": "3.5.46"
   },
