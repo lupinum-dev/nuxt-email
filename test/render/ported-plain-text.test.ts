@@ -32,7 +32,7 @@ const cases: PortedCase[] = [
       '<table><tr><td><table><tr><td>Col A</td></tr></table></td><td><table><tr><td>Col B</td></tr></table></td></tr></table>',
       '<table data-text-format="dataTable"><tr><td>Ada</td><td>Engineer</td></tr><tr><td>Grace</td><td>Admiral</td></tr></table>',
     ].join('<p></p>'),
-    text: 'ABCD\n\n\n\nCol A\n\nCol B\n\n\n\nAda     Engineer\nGrace   Admiral',
+    text: 'A B\nC D\n\n\n\nCol A\n\nCol B\n\n\n\nAda     Engineer\nGrace   Admiral',
   },
   {
     name: 'preformatted',
