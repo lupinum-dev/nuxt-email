@@ -83,6 +83,11 @@ const cases: PortedCase[] = [
     ],
   }),
   markdown('nested-lists', lines('- Item one', '  - Nested one', '  - Nested two', '- Item two', '', '1. Ordered one', '', '2. Ordered two (loose)')),
+  // marked reports the state apart from the text; without it, open and done tasks look the same.
+  markdown('task-list', lines('- [ ] Open *now*', '- [x] Done', '  - [x] Nested', '- Plain', '', '1. [x] Loose', '', '2. [ ] Loose open'), '', {
+    contains: ['<li>[ ] Open <em style="font-style:italic">now</em></li>', '<li><p>[x] Done</p>\n<ul>\n<li>[x] Nested</li>', '<li>Plain</li>', '<li><p>[x] Loose</p>', '<li><p>[ ] Loose open</p>'],
+    golden: false,
+  }),
   markdown('code-is-escaped', lines('`<img src=x onerror=alert(1)>`', '', '```html', '<script>alert(1)</script>', '```'), '', {
     contains: ['&lt;img src=x onerror=alert(1)&gt;', '&lt;script&gt;alert(1)&lt;/script&gt;'],
     excludes: ['<script>', '<img src=x'],
