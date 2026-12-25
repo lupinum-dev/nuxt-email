@@ -38,7 +38,7 @@ const cases: PortedCase[] = [
       '<EImg alt="Nuxt logo" height="32" src="https://example.com/logo.png" width="32" />',
       '<EHr />',
     ].join(''),
-    text: 'WELCOME ADA\n\nHello & <Ada> — Grüß dich\n\nOpen account https://example.com/?value="quoted"&mode=test\n\n----------------------------------------',
+    text: 'Welcome Ada\n\nHello & <Ada> — Grüß dich\n\nOpen account https://example.com/?value="quoted"&mode=test\n\n----------------------------------------',
     contains: [
       doctype,
       '<title>Internal title</title><style>body{color:#111}</style></head>',

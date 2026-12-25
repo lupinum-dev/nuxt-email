@@ -639,7 +639,7 @@ async function verifyFreshConsumer(
   invariant(rendered.first.html.startsWith('<!DOCTYPE html'), 'Production render did not return a complete HTML document')
   invariant(rendered.first.html.includes(templateSentinel), 'Production render omitted the email template sentinel')
   invariant(rendered.first.html.includes('Order 7319 for Ada &amp; Lin'), 'Production render did not escape and render typed props')
-  invariant(rendered.first.text.includes('ORDER 7319 FOR ADA & LIN'), 'Production plain text did not preserve the rendered content')
+  invariant(rendered.first.text.includes('Order 7319 for Ada & Lin'), 'Production plain text did not preserve the rendered content')
   invariant(rendered.first.text.includes('View order https://example.com/orders/7319'), 'Production plain text did not preserve the email link')
   invariant(rendered.first.subject === 'Order 7319 confirmed', 'Production render did not preserve the computed subject')
   const tested = await readFile(join(consumerDirectory, 'test-render.json'), 'utf8')

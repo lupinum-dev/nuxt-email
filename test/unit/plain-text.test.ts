@@ -17,7 +17,7 @@ describe('plain-text rendering', () => {
 
   it('matches the supported headings, paragraphs, links, images, rules, and head behavior', () => {
     expect(renderPlainText(completeHtml)).toBe([
-      'HALLO <ADA>',
+      'Hallo <Ada>',
       '',
       'Dein Konto ist bereit.',
       '',
@@ -25,6 +25,11 @@ describe('plain-text rendering', () => {
       '',
       '----------------------------------------',
     ].join('\n'))
+  })
+
+  it('keeps the case of codes in headings and in header cells', () => {
+    expect(renderPlainText('<h1>Code aB3x</h1><h6>Straße</h6>')).toBe('Code aB3x\n\nStraße')
+    expect(renderPlainText('<table data-text-format="dataTable"><tr><th>Code</th></tr><tr><td>aB3x</td></tr></table>')).toBe('Code\naB3x')
   })
 
   it('does not repeat a link URL when it is already the visible text', () => {
