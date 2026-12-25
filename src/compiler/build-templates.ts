@@ -28,10 +28,8 @@ interface CompileEmailDirectoryOptions {
   renderer?: string
   /** Development and tests only: also export `inspectEmail` from the renderer module. */
   inspect?: boolean
-  /** `external` keeps every package import external, resolved from where the output is loaded. */
+  /** `external` keeps every package import external, resolved from where the output is loaded. Otherwise only Vue is. */
   packages?: BuildOptions['packages']
-  /** Imports that stay external when packages are bundled. Defaults to Vue only. */
-  external?: BuildOptions['external']
   /** Import aliases such as Nuxt's `~` and `@`; the longest matching key wins. */
   alias?: Readonly<Record<string, string>>
   /** Keep `#` imports that no alias resolves external, for Nitro (`#imports`). Otherwise they fail the build. */
@@ -121,7 +119,7 @@ export async function compileEmailDirectory(options: CompileEmailDirectoryOption
     platform: 'node',
     target: 'node22',
     logLevel: 'silent',
-    ...(options.packages === 'external' ? { packages: 'external' } : { external: options.external ?? ['vue', 'vue/*'] }),
+    ...(options.packages === 'external' ? { packages: 'external' } : { external: ['vue', 'vue/*'] }),
     plugins: [
       virtualModules(placeholder, options.renderer),
       aliasPlugin(options.alias ?? {}, options.externalHashImports ?? false),
