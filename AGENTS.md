@@ -45,8 +45,9 @@ the README tells those agents how to add a pointer to it. Keep the
 - Changeset style: one summary line in present tense that starts with Fix, Add,
   Remove or Change and says what changed for users. A major change, or any
   breaking change before 1.0, adds a line that starts with `Migration:`.
-- Do not bypass the 24-hour dependency quarantine (`minimumReleaseAge`). Do not
-  add dependencies to `allowBuilds` without a reason.
+- Do not bypass the 24-hour dependency quarantine (`minimumReleaseAge`). Only our
+  own `@lupinum/*` scope is excluded. Do not add dependencies to `allowBuilds`
+  without a reason.
 - Pin GitHub Actions to full commit SHAs. Give each job only the permissions it needs.
 - Keep tooling lean. Add a script, check or workflow only when it guards
   behaviour users rely on or closes a real attack path.

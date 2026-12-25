@@ -17,8 +17,9 @@ when a decision changes; git keeps the history.
   broken exports and output changes. The React Email oracle was removed with the runtime Tailwind path (D6).
 - **D3 (2026-11-12): Keep two extra CI jobs.** — `ci.yml` runs one `verify` job (`pnpm verify`) instead of the
   starter's task matrix, because the build and the packed consumers share one install and one build. A
-  `compatibility` job runs the compiler checks on the Node floor and on Windows and macOS. The final `ci` job
-  needs both.
+  `compatibility` job runs the compiler checks on the Node floor and Node 26 on Linux, and on Windows. The
+  final `ci` job needs both. The macOS job was removed on 2026-12-24: it waited 27 minutes on average for a
+  runner, and the maintainer runs `pnpm verify` on a Mac.
 - **D4 (2026-10-06): Keep the email proof and consumer tooling above the script budget
   (FILE-08: lean).** — `scripts/test-packed.ts` and `scripts/proofs/` hold most of the lines in `scripts/`.
   The first guards the published package in real consumers; the second renders the email-client proof batch
