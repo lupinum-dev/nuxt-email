@@ -6,9 +6,14 @@ packages:
 minimumReleaseAge: 1440
 minimumReleaseAgeStrict: true
 minimumReleaseAgeIgnoreMissingTime: false
+# Our own scope skips it: only our protected release workflows publish it.
+minimumReleaseAgeExclude:
+  - '@lupinum/*'
 enableGlobalVirtualStore: false
 
 overrides:
+  # Security floor: @vercel/nft (through nitropack) still pins tar 7. Remove when it requires tar 8.0.2 or newer.
+  tar: 8.1.12
   # Security floors for transitive dev, build and docs dependencies. Remove each one when
   # deleting it and running `pnpm install` no longer brings back the version below the floor.
   # Remove when Nuxt's dependencies stop resolving a @nuxt/devtools that needs simple-git 4.

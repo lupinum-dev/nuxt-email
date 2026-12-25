@@ -100,7 +100,7 @@ export default defineNuxtModule<ModuleOptions>({
       throw new TypeError(
         `nuxt-email received unsupported module options: ${optionNames.join(', ')}. `
         + 'The module has no options: remove them from nuxt.config.ts. '
-        + 'For codeBlock, see https://nuxt-email.lupinum.com/docs/reference/migration',
+        + 'For codeBlock, see https://nuxt-email.lupinum.com/docs/migration',
       )
     }
 

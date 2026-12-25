@@ -37,7 +37,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
 
-  # Keep every supported Node floor and operating system in the compiler checks.
+  # The oldest supported Node, the newest Node major and Windows. No macOS: its runners
+  # often keep a pull request waiting for a long time (internals/decisions.md D3).
   # Full isolated consumers and the documentation build run once above.
   compatibility:
     runs-on: ${{ matrix.os }}
@@ -48,7 +49,7 @@ jobs:
         include:
           - { os: ubuntu-24.04, node: 22.22.3 }
           - { os: windows-latest, node: 24.15.0 }
-          - { os: macos-latest, node: 26.0.0 }
+          - { os: ubuntu-24.04, node: 26.0.0 }
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
