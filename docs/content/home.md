@@ -29,8 +29,8 @@ features:
     description: Open /__email in dev to inspect preview, exact HTML, and plain text with sibling fixtures. Preview routes and fixtures never reach production.
     href: $docs.preview-workflow
   - icon: lucide:git-compare
-    title: Conformance with evidence
-    description: Covered behaviors are compared with a fixed React Email 6.9.0 version. A generated report records intentional differences.
+    title: Output pinned by tests
+    description: Golden files hold the exact HTML of the components. A change in the output fails a test until someone reviews it.
     href: $docs.client-compatibility
 ---
 
