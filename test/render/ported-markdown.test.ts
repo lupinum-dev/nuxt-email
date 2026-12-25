@@ -78,7 +78,7 @@ const cases: PortedCase[] = [
     '![alt "with" quotes](https://example.com/i.png "image \\"title\\"")',
   ), '', {
     contains: [
-      '<a href="https://example.com/?q=&quot;a&quot;&b=c" target="_blank" title="A &quot;quoted&quot; title" style="color:#007bff;text-decoration:underline;background-color:transparent">quoted &quot;link&quot; text</a>',
+      '<a href="https://example.com/?q=&quot;a&quot;&b=c" target="_blank" title="A &quot;quoted&quot; title" style="color:#0067d6;text-decoration:underline;background-color:transparent">quoted &quot;link&quot; text</a>',
       '<img src="https://example.com/i.png" alt="alt &quot;with&quot; quotes" title="image &quot;title&quot;">',
     ],
   }),

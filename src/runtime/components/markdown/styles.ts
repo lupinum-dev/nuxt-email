@@ -77,7 +77,8 @@ const codeBlock: MarkdownStyle = {
 }
 
 const link: MarkdownStyle = {
-  color: '#007bff',
+  // React Email uses #007bff, which has a contrast of 3.98:1 on white. This blue has 5.37:1.
+  color: '#0067d6',
   textDecoration: 'underline',
   backgroundColor: 'transparent',
 }

@@ -104,3 +104,8 @@ when a decision changes; git keeps the history.
 - **D24 (2026-12-25): The lowest supported Nuxt is 4.5.2, not 4.5.1.** — Nuxt 4.5.1 depends on rolldown directly
   (`^1.2.0`), so a fresh install can get another version than its Vite, and `nuxt build` stops ("created by rolldown
   1.6.0, but this build runs on rolldown 1.5.1"), also without this package. Nuxt 4.5.2 dropped that dependency.
+- **D25 (2026-12-25): `nuxt` is an optional peer dependency.** — A Convex or Node backend that only uses `/build`,
+  `/render` or `/testing` got all of Nuxt with a plain install. The packed test installs one consumer without Nuxt.
+  `@nuxt/kit` stays a dependency: the module needs it.
+- **D26 (2026-12-25): `EMarkdown` links are `#0067d6`, not React Email's `#007bff`.** — The original has a contrast of
+  3.98:1 on white; WCAG AA asks for 4.5:1. The `link` custom style still changes it.
