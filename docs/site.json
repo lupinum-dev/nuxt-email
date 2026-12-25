@@ -1,0 +1,7 @@
+{
+  "name": "Nuxt Email",
+  "url": "https://nuxt-email.lupinum.com",
+  "description": "Typed transactional email for Nuxt, with email-safe Tailwind v4.",
+  "repository": "https://github.com/lupinum-dev/nuxt-email",
+  "discord": "https://discord.lupinum.com"
+}

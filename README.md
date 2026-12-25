@@ -94,7 +94,7 @@ export default defineEventHandler(async () => {
 })
 ```
 
-The result has `html`, `text`, and `subject`. The template name and props are generated from the Vue file. Invalid names and props fail during type checking. Use a sibling fixture to inspect the template in `/__email`, then [pass the rendered result to your provider](https://nuxt-email.lupinum.com/docs/guides/sending-email).
+The result has `html`, `text`, and `subject`. The template name and props are generated from the Vue file. Invalid names and props fail during type checking. Use a sibling fixture to inspect the template in `/__email`, then [pass the rendered result to your provider](https://nuxt-email.lupinum.com/docs/sending-email).
 
 Questions? Ask in the [Lupinum OSS Discord](https://discord.lupinum.com).
 
@@ -205,11 +205,11 @@ Complete the [manual client QA checklist](https://github.com/lupinum-dev/nuxt-em
 
 ## Package exports
 
-The package has a module entry point plus build, production rendering, testing, error, and agent documentation subpaths. Use `@lupinum/nuxt-email/build` to compile a server registry for a Node backend outside Nuxt. The generated registry imports `@lupinum/nuxt-email/render` at run time. The [standalone guide](https://nuxt-email.lupinum.com/docs/guides/standalone-rendering) explains the build and runtime boundaries. The [canonical entry-point table](https://nuxt-email.lupinum.com/docs/reference/module#package-entry-points) lists every runtime and type-only export.
+The package has a module entry point plus build, production rendering, testing, error, and agent documentation subpaths. Use `@lupinum/nuxt-email/build` to compile a server registry for a Node backend outside Nuxt. The generated registry imports `@lupinum/nuxt-email/render` at run time. The [standalone guide](https://nuxt-email.lupinum.com/docs/standalone-rendering) explains the build and runtime boundaries. The [canonical entry-point table](https://nuxt-email.lupinum.com/docs/module-behavior#package-entry-points) lists every runtime and type-only export.
 
 ## Documentation
 
-Read the [Nuxt Email documentation](https://nuxt-email.lupinum.com/docs). Start with the [installation guide](https://nuxt-email.lupinum.com/docs/getting-started/installation) and [component reference](https://nuxt-email.lupinum.com/docs/components). Use the guides for [preview](https://nuxt-email.lupinum.com/docs/guides/preview-workflow), [testing](https://nuxt-email.lupinum.com/docs/guides/testing-your-emails), and [sending](https://nuxt-email.lupinum.com/docs/guides/sending-email).
+Read the [Nuxt Email documentation](https://nuxt-email.lupinum.com/docs). Start with the [installation guide](https://nuxt-email.lupinum.com/docs/installation) and [component reference](https://nuxt-email.lupinum.com/docs/components). Use the guides for [preview](https://nuxt-email.lupinum.com/docs/preview-workflow), [testing](https://nuxt-email.lupinum.com/docs/testing-your-emails), and [sending](https://nuxt-email.lupinum.com/docs/sending-email).
 
 See the [changelog](CHANGELOG.md) for released changes.
 
