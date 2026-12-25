@@ -1,5 +1,41 @@
 # Changelog
 
+## 1.0.0-beta.8
+
+### Minor Changes
+
+- [#102](https://github.com/lupinum-dev/nuxt-email/pull/102) [`75ee1f7`](https://github.com/lupinum-dev/nuxt-email/commit/75ee1f7400ea6940e952a9c38a05b88f2da5f26d) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Add preview support for Nuxt 5. The package now installs on Nuxt 5 alpha versions. Nuxt 4 stays the supported version until Nuxt 5 is stable.
+
+### Patch Changes
+
+- [#101](https://github.com/lupinum-dev/nuxt-email/pull/101) [`e98c7f6`](https://github.com/lupinum-dev/nuxt-email/commit/e98c7f6d7a18c69c75192d0c95e5c872d8257cb8) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix the width of `EContainer` in Outlook on Windows, which ignores `max-width` and showed the container at full width.
+  
+  The rendered HTML now has a table with a fixed width around the container, in conditional comments that only Outlook on Windows reads. The output for other clients does not change. Snapshots of emails that use `EContainer` need an update.
+
+- [#96](https://github.com/lupinum-dev/nuxt-email/pull/96) [`a33dd3c`](https://github.com/lupinum-dev/nuxt-email/commit/a33dd3c9d050b402bdf05e64de2a59473f83d5cc) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix `EFont` without `fallbackFontFamily`: the render now fails with an `EmailRenderError`.
+  
+  Before, the render passed and wrote invalid CSS (`mso-font-alt: 'undefined'` and an empty entry in the font stack).
+
+- [#96](https://github.com/lupinum-dev/nuxt-email/pull/96) [`a33dd3c`](https://github.com/lupinum-dev/nuxt-email/commit/a33dd3c9d050b402bdf05e64de2a59473f83d5cc) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix the install command for `typescript` and `vue-tsc` in the error of `@lupinum/nuxt-email/build` and in the guides.
+  
+  A command without a version installs TypeScript 7, and the build then fails. The command is now `pnpm add -D typescript@~5.9.3 vue-tsc`. The packaged documentation also has corrections: the getting-started guide now includes this install step, and the pages on `EMarkdown` style overrides, `EButton` padding, container queries and the client checks now match the behavior.
+
+- [#101](https://github.com/lupinum-dev/nuxt-email/pull/101) [`e98c7f6`](https://github.com/lupinum-dev/nuxt-email/commit/e98c7f6d7a18c69c75192d0c95e5c872d8257cb8) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix Markdown tables in `EMarkdown` for screen readers: they no longer have `role="presentation"`, and header cells have `scope="col"`.
+  
+  Before, a screen reader read the cells as plain text, without rows and headers.
+
+- [#101](https://github.com/lupinum-dev/nuxt-email/pull/101) [`e98c7f6`](https://github.com/lupinum-dev/nuxt-email/commit/e98c7f6d7a18c69c75192d0c95e5c872d8257cb8) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix the generated type of `renderEmail`: a template without required props no longer needs an empty object as the second argument.
+  
+  `renderEmail('welcome')` now passes the type check when `welcome` has no required props. A template with required props still needs them.
+
+- [#96](https://github.com/lupinum-dev/nuxt-email/pull/96) [`a33dd3c`](https://github.com/lupinum-dev/nuxt-email/commit/a33dd3c9d050b402bdf05e64de2a59473f83d5cc) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix the type declarations of `@lupinum/nuxt-email/render` for TypeScript projects that use Node module resolution and check library types.
+  
+  One declaration had a relative import without the `.js` extension, which gave the error TS2835.
+
+- [#101](https://github.com/lupinum-dev/nuxt-email/pull/101) [`e98c7f6`](https://github.com/lupinum-dev/nuxt-email/commit/e98c7f6d7a18c69c75192d0c95e5c872d8257cb8) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Add support for TypeScript 6.0 next to TypeScript 5.9.
+  
+  A test configuration that follows the testing guide needs `"types": ["node"]` with TypeScript 6. TypeScript 7 is still not supported.
+
 ## 1.0.0-beta.7
 
 ### Patch Changes
