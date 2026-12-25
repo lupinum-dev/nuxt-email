@@ -1,5 +1,45 @@
 # Changelog
 
+## 1.0.0-beta.9
+
+### Major Changes
+
+- [#106](https://github.com/lupinum-dev/nuxt-email/pull/106) [`287c81d`](https://github.com/lupinum-dev/nuxt-email/commit/287c81dbb5d425c03829dcac127aca8bdcb2c19a) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Remove `ECodeBlock`, the `codeBlock` option of the module and of `createTestRenderer()`, the `CodeBlockOptions` type, and the four optional Shiki peer dependencies.
+  
+  The module now has no options. `ECodeInline` and code in `EMarkdown` work as before.
+  
+  Migration: delete `nuxtEmail.codeBlock` from `nuxt.config.ts` and `codeBlock` from `createTestRenderer()` calls. Replace each `ECodeBlock` with a fenced code block in `EMarkdown`, which renders the code without syntax colors. Then remove the `@shikijs/*` packages if nothing else uses them.
+
+### Minor Changes
+
+- [#106](https://github.com/lupinum-dev/nuxt-email/pull/106) [`287c81d`](https://github.com/lupinum-dev/nuxt-email/commit/287c81dbb5d425c03829dcac127aca8bdcb2c19a) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Change the lowest supported Nuxt from 4.5.1 to 4.5.2. A fresh install of Nuxt 4.5.1 can get two versions of rolldown, and then `nuxt build` fails, also without this package.
+
+- [#107](https://github.com/lupinum-dev/nuxt-email/pull/107) [`7a11ced`](https://github.com/lupinum-dev/nuxt-email/commit/7a11cedbb7cafc7365167f417a69fe8035525176) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Change the plain text of tables: each row has its own line, with one space between its cells.
+  
+  Before, all cells of a table were joined, so a quantity `1` beside a price `20,00 €` read `120,00 €`. Tests that compare the plain text need an update.
+
+### Patch Changes
+
+- [#106](https://github.com/lupinum-dev/nuxt-email/pull/106) [`287c81d`](https://github.com/lupinum-dev/nuxt-email/commit/287c81dbb5d425c03829dcac127aca8bdcb2c19a) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix `buildEmailRegistry()` in a project that does not list `vue`: the build now fails with the install command.
+  
+  Before, the build passed. The generated `renderEmail` then had no prop types, and a Convex bundle failed with `Could not resolve "vue"`.
+
+- [#107](https://github.com/lupinum-dev/nuxt-email/pull/107) [`7a11ced`](https://github.com/lupinum-dev/nuxt-email/commit/7a11cedbb7cafc7365167f417a69fe8035525176) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix long lines in `EMarkdown` code blocks: they now wrap. Before, one long line made the whole email wider than a phone screen.
+
+- [#107](https://github.com/lupinum-dev/nuxt-email/pull/107) [`7a11ced`](https://github.com/lupinum-dev/nuxt-email/commit/7a11cedbb7cafc7365167f417a69fe8035525176) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Change the default link color in `EMarkdown` to a darker blue, `#0067d6`, so links are easier to read on white. Set the `link` custom style to use your own color.
+
+- [#107](https://github.com/lupinum-dev/nuxt-email/pull/107) [`7a11ced`](https://github.com/lupinum-dev/nuxt-email/commit/7a11cedbb7cafc7365167f417a69fe8035525176) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix task lists in `EMarkdown`: each item now starts with `[ ]` or `[x]`. Before, the marker was missing, and open and finished tasks looked the same.
+
+- [#107](https://github.com/lupinum-dev/nuxt-email/pull/107) [`7a11ced`](https://github.com/lupinum-dev/nuxt-email/commit/7a11cedbb7cafc7365167f417a69fe8035525176) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Change `nuxt` to an optional peer dependency. A Convex or Node backend that only builds and renders emails no longer installs Nuxt.
+
+- [#107](https://github.com/lupinum-dev/nuxt-email/pull/107) [`7a11ced`](https://github.com/lupinum-dev/nuxt-email/commit/7a11cedbb7cafc7365167f417a69fe8035525176) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix headings in the plain text: they keep the upper and lower case of the HTML. The same applies to header cells of a table with `data-text-format="dataTable"`.
+  
+  Before, the plain text wrote them in capitals, so a code such as `aB3x` in an `EHeading` was wrong. Tests that compare the plain text need an update.
+
+- [#107](https://github.com/lupinum-dev/nuxt-email/pull/107) [`7a11ced`](https://github.com/lupinum-dev/nuxt-email/commit/7a11cedbb7cafc7365167f417a69fe8035525176) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix line breaks in `subject`: `renderEmail()` now writes each line break and control character as a space.
+  
+  Before, a name such as `Ada\r\nBcc: …` reached the mail client as two lines. A client that writes the subject into the message without a check would then send another header.
+
 ## 1.0.0-beta.8
 
 ### Minor Changes
