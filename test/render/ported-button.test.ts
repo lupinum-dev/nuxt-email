@@ -58,7 +58,7 @@ const cases: PortedCase[] = [
 
 const errors: PortedErrorCase[] = [
   { name: 'unsafe-attribute', body: '<EButton onclick="unsafe()" />', cause: 'EButton does not support unsafe HTML attribute: onclick' },
-  { name: 'infinite-padding', body: '<EButton href="https://example.com" :style="{ padding: Infinity }" />', cause: 'EButton padding must be a finite non-negative value; received Infinity' },
+  { name: 'padding-without-unit', body: '<EButton href="https://example.com" :style="{ padding: 24 }" />', cause: 'EButton padding needs a unit, for example \'24px\'; received the number 24' },
   { name: 'missing-href', body: '<EButton />', cause: 'EButton href must be a non-empty string' },
   { name: 'empty-href', body: '<EButton href="" />', cause: 'EButton href must be a non-empty string' },
   { name: 'unsupported-unit', body: '<EButton href="https://example.com" :style="{ padding: \'10pt\' }" />', cause: 'EButton padding supports only non-negative px, em, rem, and % values; received 10pt' },

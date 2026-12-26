@@ -9,7 +9,7 @@ import { computeMsoFontWidthAndSpaceCount } from '../../src/runtime/components/E
 
 describe('button padding conversion', () => {
   it.each([
-    [10, 10],
+    [0, 0],
     ['10px', 10],
     ['2em', 32],
     ['1.5rem', 24],
@@ -29,7 +29,7 @@ describe('button padding conversion', () => {
   })
 
   it('applies physical declarations in source order', () => {
-    expect(parseButtonPadding({ padding: 10, paddingRight: '1em' })).toEqual({
+    expect(parseButtonPadding({ padding: '10px', paddingRight: '1em' })).toEqual({
       paddingTop: 10,
       paddingRight: 16,
       paddingBottom: 10,
@@ -41,6 +41,11 @@ describe('button padding conversion', () => {
       paddingBottom: 10,
       paddingLeft: 10,
     })
+  })
+
+  // Every other component writes a number without a unit, which mail clients ignore.
+  it('refuses a number other than 0 and names the unit', () => {
+    expect(() => parseButtonPadding({ padding: 24 })).toThrow('EButton padding needs a unit, for example \'24px\'; received the number 24')
   })
 
   it('treats numeric and CSS zero consistently', () => {

@@ -135,7 +135,7 @@ describe('production server boundary', () => {
 
       expect(nitroImports).toContain('export { renderEmail } from \'#nuxt-email/registry\'')
       expect(nitroNuxtTypes).toContain('reference path="nuxt-email.d.ts"')
-      expect(emailTypes).toContain('export function renderEmail<Name extends EmailTemplateName>')
+      expect(emailTypes).toContain('export function renderEmail<Name extends keyof EmailTemplateProps>')
 
       expect(result.clientModuleIds.length).toBeGreaterThan(0)
       expect(result.clientModuleIds.filter(id => (

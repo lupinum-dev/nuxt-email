@@ -9,7 +9,7 @@ const emptyStyle: MarkdownStyle = {}
 
 const baseHeaderStyles = {
   fontWeight: '500',
-  paddingTop: 20,
+  paddingTop: '20px',
 }
 
 const h1: MarkdownStyle = {
@@ -68,11 +68,11 @@ const codeInline: MarkdownStyle = {
 const codeBlock: MarkdownStyle = {
   ...codeInline,
   display: 'block',
-  paddingTop: 10,
-  paddingRight: 10,
-  paddingLeft: 10,
-  paddingBottom: 1,
-  marginBottom: 20,
+  paddingTop: '10px',
+  paddingRight: '10px',
+  paddingLeft: '10px',
+  paddingBottom: '1px',
+  marginBottom: '20px',
   background: ' #f8f8f8',
 }
 

@@ -90,7 +90,7 @@ describe('responsive padding on layout components', () => {
   it('puts padding-only head classes on the inner cell and keeps other classes on the table', () => {
     const html = rendered.get('responsive-padding')!
     expect(html).toContain('role="presentation" class="brand-box sm_bg-slate-100"><tbody><tr><td class="sm_p-8" style="padding:16px;">Section</td>')
-    expect(html).toContain('class="md_bg-slate-100" border="0" cellpadding="0" cellspacing="0" role="presentation" style="max-width:37.5em;"><tbody><tr style="width:100%;"><td class="md_px-10" style="padding-left:16px;padding-right:16px;">Container</td>')
+    expect(html).toContain('class="md_bg-slate-100" border="0" cellpadding="0" cellspacing="0" role="presentation" style="max-width:600px;"><tbody><tr style="width:100%;"><td class="md_px-10" style="padding-left:16px;padding-right:16px;">Container</td>')
   })
 
   it('puts every EEmail class on its inner cell and keeps all but padding-only ones on <body>', () => {

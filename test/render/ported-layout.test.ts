@@ -24,7 +24,7 @@ const cases: PortedCase[] = [
     // Logical padding stays on the table; only physical padding moves to the cell.
     name: 'container-logical-padding',
     body: '<EContainer :style="{ backgroundColor: \'red\', padding: \'12px\', paddingInline: \'8px\' }">Content</EContainer>',
-    contains: ['style="max-width:37.5em;background-color:red;padding-inline:8px;"', '<td style="padding:12px;">Content</td>'],
+    contains: ['style="max-width:600px;background-color:red;padding-inline:8px;"', '<td style="padding:12px;">Content</td>'],
     golden: false,
   },
   {
