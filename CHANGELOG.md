@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.0.0-beta.10
+
+### Minor Changes
+
+- [#111](https://github.com/lupinum-dev/nuxt-email/pull/111) [`40cdefa`](https://github.com/lupinum-dev/nuxt-email/commit/40cdefac4777b4ba82d54d9f1191b53d17313c40) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Change the default maximum width of `EContainer` from `37.5em` to `600px`, so a text size class no longer changes the width of the layout and Outlook shows the same width.
+
+- [#111](https://github.com/lupinum-dev/nuxt-email/pull/111) [`40cdefa`](https://github.com/lupinum-dev/nuxt-email/commit/40cdefac4777b4ba82d54d9f1191b53d17313c40) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Change the `EMarkdown` prop `markdownCustomStyles`: it is now `styles`, and a style changes only the properties you name instead of replacing all defaults of the element. Rename the prop. To remove a default, set it, for example `textDecoration: 'none'`.
+
+- [#111](https://github.com/lupinum-dev/nuxt-email/pull/111) [`40cdefa`](https://github.com/lupinum-dev/nuxt-email/commit/40cdefac4777b4ba82d54d9f1191b53d17313c40) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Change numbers in styles to one rule for all components: write the unit of a length, for example `'24px'`. `EButton` refuses a padding such as `24` and names the fix, and `styles` of `EMarkdown` no longer adds `px` to a number. Values without a unit, such as `lineHeight: 2`, stay numbers.
+
+- [#111](https://github.com/lupinum-dev/nuxt-email/pull/111) [`40cdefa`](https://github.com/lupinum-dev/nuxt-email/commit/40cdefac4777b4ba82d54d9f1191b53d17313c40) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Remove `emailTemplates` and the type `EmailTemplateName` from the generated email module. They were internal. Use `renderEmail`, and `keyof EmailTemplateProps` for the names.
+
+### Patch Changes
+
+- [#113](https://github.com/lupinum-dev/nuxt-email/pull/113) [`05d0dbe`](https://github.com/lupinum-dev/nuxt-email/commit/05d0dbe40b2ffce916a20940f8a087bd46b771a9) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix `hover:` classes in Gmail and Yahoo, and `break-words` in Gmail and Outlook.com: the build now writes the CSS that these clients read.
+
+- [#110](https://github.com/lupinum-dev/nuxt-email/pull/110) [`c1b4ca7`](https://github.com/lupinum-dev/nuxt-email/commit/c1b4ca78e85b385c046de2ad3d01372e44dfea87) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix Tailwind's important modifier: `p-4 p-2!` now gives a padding of 8px, as in a browser, also against a `style` attribute. `EButton` with an important padding class no longer fails the render.
+
+- [#110](https://github.com/lupinum-dev/nuxt-email/pull/110) [`c1b4ca7`](https://github.com/lupinum-dev/nuxt-email/commit/c1b4ca78e85b385c046de2ad3d01372e44dfea87) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Change the message of `EmailRenderError`: it now ends with the reason, such as `Failed to render email template welcome: Missing required email component prop: name`. Code that compares the whole message must change; `templateName` and `cause` stay the same.
+
 ## 1.0.0-beta.9
 
 ### Major Changes
