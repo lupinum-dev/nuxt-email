@@ -3,7 +3,7 @@ import { createCommentVNode, defineComponent, h } from 'vue'
 import type { SafeEmailAttributes } from './attributes'
 import { assertSafeEmailAttributes } from './attributes'
 import { assertSafeUrl } from './url'
-import { parseButtonPadding, pixelsToPoints, pixelStyle } from './EButton.padding'
+import { IMPORTANT, parseButtonPadding, pixelsToPoints, pixelStyle } from './EButton.padding'
 import { normalizeEmailStyle } from './style'
 
 export type EButtonProps = Omit<SafeEmailAttributes<AnchorHTMLAttributes>, 'href'> & {
@@ -56,6 +56,12 @@ export const EButton = defineComponent({
       const { style, target: requestedTarget, ...attributes } = attrs
       const normalizedStyle = normalizeEmailStyle(style) ?? {}
       const { paddingTop, paddingRight, paddingBottom, paddingLeft } = parseButtonPadding(normalizedStyle)
+      // An important padding is already resolved below. Kept, it would beat the resolved sides, and the link
+      // would get another size than in Outlook.
+      const entries = Object.entries(normalizedStyle)
+      const linkStyle = entries.some(([property, value]) => property.startsWith('padding') && IMPORTANT.test(String(value)))
+        ? Object.fromEntries(entries.filter(([property]) => !property.startsWith('padding')))
+        : normalizedStyle
       const textRaise = pixelsToPoints((paddingTop ?? 0) + (paddingBottom ?? 0))
       const [leftFontWidth, leftSpaceCount] = computeMsoFontWidthAndSpaceCount(paddingLeft ?? 0)
       const [rightFontWidth, rightSpaceCount] = computeMsoFontWidthAndSpaceCount(paddingRight ?? 0)
@@ -70,7 +76,7 @@ export const EButton = defineComponent({
           display: 'inline-block',
           maxWidth: '100%',
           msoPaddingAlt: '0px',
-          ...normalizedStyle,
+          ...linkStyle,
           paddingTop: pixelStyle(paddingTop),
           paddingRight: pixelStyle(paddingRight),
           paddingBottom: pixelStyle(paddingBottom),

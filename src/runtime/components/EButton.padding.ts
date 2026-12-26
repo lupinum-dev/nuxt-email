@@ -2,7 +2,7 @@ import type { EmailStyle } from './style'
 
 type PaddingValue = unknown
 
-const IMPORTANT = /\s*!important$/
+export const IMPORTANT = /\s*!important$/
 
 interface ParsedPadding {
   paddingTop: number | undefined

@@ -18,6 +18,9 @@ const TAILWIND_STYLESHEETS: Record<string, string> = {
  * `loadStylesheet` / `loadModule` callbacks, reading Tailwind's own stylesheets
  * from the installed `tailwindcss` package. No PostCSS is involved.
  *
+ * Differs in `hover:`: Tailwind wraps it in `@media (hover:hover)`, which Gmail and
+ * Yahoo drop with the rule, although both support `:hover`.
+ *
  * @param css Unlayered CSS for every email (`@theme`, `@utility`, ...): the
  * content of `app/emails/tailwind.css`.
  */
@@ -26,6 +29,7 @@ export async function setupTailwind(css = '') {
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme) theme(inline);
 @import "tailwindcss/utilities.css" layer(utilities);
+@custom-variant hover (&:hover);
 ${css ? '@import "custom.css";' : ''}
 `
 

@@ -168,10 +168,16 @@ describe('declaration order', () => {
 it('uses an important padding class of EButton in both of its forms', async () => {
   const target = await writeTemplates('button-important', {
     'order.vue': '<template><EEmail subject="Order" lang="en"><EButton href="https://example.com" class="p-1! px-8">Go</EButton></EEmail></template>\n',
+    'side.vue': '<template><EEmail subject="Side" lang="en"><EButton href="https://example.com" class="p-4! pl-2!">Go</EButton></EEmail></template>\n',
   })
-  const { html } = await (await buildEmails(target)).renderEmail('order')
+  const { renderEmail } = await buildEmails(target)
+  const { html } = await renderEmail('order')
   expect(html).toContain('padding-left:4px')
   expect(html).toContain('mso-text-raise:6px')
+  // The link must not keep a shorthand that beats the resolved sides.
+  const link = (await renderEmail('side')).html.match(/<a [^>]*>/)![0]
+  expect(link).toContain('padding-left:8px')
+  expect(link).not.toMatch(/padding:|!important/)
 })
 
 // EButton reads camelCase style keys for its Outlook padding; a kebab-case tag must get them too.

@@ -73,8 +73,10 @@ export function sanitizeStyleSheet(css: string): StyleSheet {
   const output = parse(code.toString().replace(/__number(\d+)__/g, (_match, index: string) => numbers[Number(index)]!)) as StyleSheet
 
   walk(output, {
-    enter(node: CssNode, item: ListItem<CssNode>, list: List<CssNode>) {
+    enter(this: WalkContext, node: CssNode, item: ListItem<CssNode>, list: List<CssNode>) {
       if (node.type === 'Declaration') {
+        // The same property under its first name, the only one that Gmail and Outlook.com read.
+        if (node.property === 'overflow-wrap' && !this.atrulePrelude) node.property = 'word-wrap'
         const physical = physicalDeclarations(node)
         if (physical !== undefined) {
           for (const declaration of physical) list.insertData(declaration, item)

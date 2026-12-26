@@ -223,7 +223,7 @@ describe('extractRulesPerClass()', () => {
     expect(convertToComparable(nonInlinable)).toMatchInlineSnapshot(`
       {
         "group-hover:underline": [
-          "@media (hover:hover){.group-hover\\:underline:is(:where(.group):hover *){text-decoration-line:underline}}",
+          ".group-hover\\:underline:is(:where(.group):hover *){text-decoration-line:underline}",
         ],
       }
     `)
