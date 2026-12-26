@@ -2,7 +2,7 @@ import { cp, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { $fetch, createTest, fetch as testFetch, setupMaps } from '@nuxt/test-utils/e2e'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 
 const sourceFixtureRoot = fileURLToPath(new URL('./fixtures/preview', import.meta.url))
 const temporaryFixtureRoot = fileURLToPath(new URL('../.tmp/', import.meta.url))
@@ -79,6 +79,12 @@ describe('development email preview', async () => {
     },
   })
   await setupMaps.vitest(test)
+  // Nuxt Test Utils builds in this process too and keeps watching the directory that the server
+  // builds into. After an edit, two writers can leave a broken server file, so only the server stays.
+  beforeAll(async () => {
+    await test.ctx.nuxt?.close()
+    test.ctx.nuxt = undefined
+  })
 
   it('serves the preview page with its security headers under the app base URL', async () => {
     const response = await testFetch('/sub/__email')
