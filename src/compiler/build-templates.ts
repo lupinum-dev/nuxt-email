@@ -38,7 +38,7 @@ interface CompileEmailDirectoryOptions {
 }
 
 export interface CompiledEmailDirectory {
-  /** The registry ES module; it exports `emailTemplates` and `renderEmail`. */
+  /** The registry ES module; it exports `renderEmail`. */
   code: string
   styleTable: StyleTable
   metafile: Metafile

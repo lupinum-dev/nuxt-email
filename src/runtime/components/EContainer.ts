@@ -9,7 +9,7 @@ export type EContainerProps = Omit<
   'border' | 'cellpadding' | 'cellspacing' | 'role'
 >
 
-const DEFAULT_MAX_WIDTH = '37.5em'
+const DEFAULT_MAX_WIDTH = '600px'
 const ROOT_FONT_SIZE = 16
 const LIMITED: InjectionKey<boolean> = Symbol('nuxt-email-container-limited')
 

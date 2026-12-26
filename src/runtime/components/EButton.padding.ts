@@ -20,14 +20,15 @@ interface ExpandedPadding {
 
 export function convertToPixels(value: PaddingValue): number {
   if (typeof value === 'number') {
-    if (!Number.isFinite(value) || value < 0) {
-      throw new TypeError(`EButton padding must be a finite non-negative value; received ${String(value)}`)
+    // Vue adds no unit to a number, so only 0 means the same on every component.
+    if (value !== 0) {
+      throw new TypeError(`EButton padding needs a unit, for example '${String(value)}px'; received the number ${String(value)}`)
     }
     return value
   }
 
   if (typeof value !== 'string') {
-    throw new TypeError(`EButton padding must be a number or CSS length string; received ${String(value)}`)
+    throw new TypeError(`EButton padding must be 0 or a CSS length string; received ${String(value)}`)
   }
 
   const normalizedValue = value.trim()

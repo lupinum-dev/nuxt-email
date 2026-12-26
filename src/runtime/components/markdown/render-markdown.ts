@@ -1,9 +1,10 @@
 import { parseDocument } from 'htmlparser2'
 import { Marked, Renderer } from 'marked'
 import { urlScheme } from '../url'
+import type { MarkdownStyle } from './parse-css-in-js-to-inline-css'
 import { parseCssInJsToInlineCss } from './parse-css-in-js-to-inline-css'
 import type { StylesType } from './styles'
-import { styles } from './styles'
+import { styles as defaults } from './styles'
 
 const SAFE_MARKDOWN_URL_SCHEMES = new Set(['cid', 'http', 'https', 'mailto', 'tel'])
 
@@ -55,9 +56,12 @@ function assertSafeUrl(kind: 'image' | 'link', value: string): void {
 // whitespace/newline output, which the markdown goldens pin.
 export function renderMarkdown(
   source: string,
-  markdownCustomStyles?: StylesType,
+  styles: StylesType = {},
 ): string {
-  const finalStyles = { ...styles, ...markdownCustomStyles }
+  const finalStyles: StylesType = { ...defaults }
+  for (const [element, style] of Object.entries(styles) as [keyof StylesType, MarkdownStyle | undefined][]) {
+    finalStyles[element] = { ...defaults[element], ...style }
+  }
 
   const styleAttribute = (style: StylesType[keyof StylesType]): string => {
     const inline = parseCssInJsToInlineCss(style)

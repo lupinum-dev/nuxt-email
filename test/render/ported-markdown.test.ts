@@ -39,8 +39,9 @@ const cases: PortedCase[] = [
     // React Email's `data-id` marker on the container is gone.
     excludes: ['data-id'],
   }),
-  markdown('custom-styles', styled, ':markdown-custom-styles="{ h1: { color: \'red\' }, bold: { padding: \'1px 2px\' } }" :style="{ padding: \'8px\' }"', {
-    contains: ['<h1 style="color:red">Styled heading</h1>', '<strong style="padding:1px 2px">strong</strong>'],
+  markdown('custom-styles', styled, ':styles="{ h1: { color: \'red\' }, bold: { padding: \'1px 2px\' } }" :style="{ padding: \'8px\' }"', {
+    // A style changes only what it names; the defaults of that element stay.
+    contains: ['<h1 style="font-weight:500;padding-top:20px;font-size:40px;color:red">Styled heading</h1>', '<strong style="font-weight:bold;padding:1px 2px">strong</strong>'],
   }),
   markdown('container-and-attributes', styled, 'class="wrap" id="note" dir="rtl" :style="{ padding: \'8px\', paddingTop: \'10px\', marginBottom: \'20px\', lineHeight: 2, opacity: 0, zIndex: 5, height: 0 }"', {
     contains: [
@@ -63,7 +64,7 @@ const cases: PortedCase[] = [
     excludes: ['padding:8px'],
     golden: false,
   }),
-  markdown('table-styles', '| Header |\n| --- |\n| Cell |', ':markdown-custom-styles="{ th: { color: \'red\' }, td: { color: \'blue\' } }"', {
+  markdown('table-styles', '| Header |\n| --- |\n| Cell |', ':styles="{ th: { color: \'red\' }, td: { color: \'blue\' } }"', {
     contains: ['<th scope="col" style="color:red">Header</th>', '<td style="color:blue">Cell</td>'],
     golden: false,
   }),

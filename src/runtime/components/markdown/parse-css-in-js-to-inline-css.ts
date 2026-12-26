@@ -11,66 +11,15 @@ function escapeQuotes(value: string | number | undefined): string {
   return String(value)
 }
 
-const NUMERICAL_CSS_PROPERTIES = new Set([
-  'width',
-  'height',
-  'margin',
-  'marginTop',
-  'marginRight',
-  'marginBottom',
-  'marginLeft',
-  'padding',
-  'paddingTop',
-  'paddingRight',
-  'paddingBottom',
-  'paddingLeft',
-  'borderWidth',
-  'borderTopWidth',
-  'borderRightWidth',
-  'borderBottomWidth',
-  'borderLeftWidth',
-  'outlineWidth',
-  'top',
-  'right',
-  'bottom',
-  'left',
-  'fontSize',
-  'letterSpacing',
-  'wordSpacing',
-  'maxWidth',
-  'minWidth',
-  'maxHeight',
-  'minHeight',
-  'borderRadius',
-  'borderTopLeftRadius',
-  'borderTopRightRadius',
-  'borderBottomLeftRadius',
-  'borderBottomRightRadius',
-  'textIndent',
-  'gridColumnGap',
-  'gridRowGap',
-  'gridGap',
-  'translateX',
-  'translateY',
-])
-
-// Direct port of react-email's parse-css-in-js-to-inline-css.ts: camelCase keys become
-// kebab-case, whitelisted numeric properties get a px suffix, and double quotes are
-// escaped to &quot;. Mirrors React's serialization byte-for-byte (including the fact that
-// only this whitelist receives px), so it is intentionally separate from Vue's own style
-// normalization used for the container element.
+// camelCase keys become kebab-case, and double quotes are escaped to &quot;. A number gets no
+// unit, as in every `style` value that Vue writes.
 export function parseCssInJsToInlineCss(
   cssProperties: MarkdownStyle | undefined,
 ): string {
   if (!cssProperties) return ''
 
   return Object.entries(cssProperties)
-    .map(([property, value]) => {
-      if (typeof value === 'number' && NUMERICAL_CSS_PROPERTIES.has(property)) {
-        return `${camelToKebabCase(property)}:${value}px`
-      }
-
-      return `${camelToKebabCase(property)}:${escapeQuotes(value)}`
-    })
+    .filter(([, value]) => value !== undefined)
+    .map(([property, value]) => `${camelToKebabCase(property)}:${escapeQuotes(value)}`)
     .join(';')
 }

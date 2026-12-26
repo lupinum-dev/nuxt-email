@@ -7,7 +7,7 @@ import { renderMarkdown } from './markdown/render-markdown'
 
 export type EMarkdownProps = SafeEmailAttributes<HTMLAttributes> & {
   source: string
-  markdownCustomStyles?: StylesType
+  styles?: StylesType
 }
 
 export const EMarkdown = defineComponent({
@@ -18,7 +18,7 @@ export const EMarkdown = defineComponent({
       type: String as PropType<string>,
       required: true,
     },
-    markdownCustomStyles: {
+    styles: {
       type: Object as PropType<StylesType>,
       required: false,
       default: undefined,
@@ -33,7 +33,7 @@ export const EMarkdown = defineComponent({
       }
       return h('div', {
         ...attrs,
-        innerHTML: renderMarkdown(props.source, props.markdownCustomStyles),
+        innerHTML: renderMarkdown(props.source, props.styles),
       })
     }
   },

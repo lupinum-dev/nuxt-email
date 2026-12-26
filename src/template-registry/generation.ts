@@ -13,7 +13,8 @@ interface RendererRegistryPaths {
   styleTable: string
   /**
    * Development and tests only: also export `inspectEmail`, imported as `createEmailInspector`
-   * from the `createEmailRenderer` module. The production registry never exports it.
+   * from the `createEmailRenderer` module, and `emailTemplates` for the preview. The production
+   * registry exports only `renderEmail`.
    */
   inspect?: boolean
 }
@@ -36,11 +37,11 @@ export function generateEmailRendererRegistry(
   paths: RendererRegistryPaths,
 ): string {
   const imports = paths.inspect ? 'createEmailInspector, createEmailRenderer' : 'createEmailRenderer'
-  const inspect = paths.inspect ? '\nexport const inspectEmail = createEmailInspector(options)\n' : ''
+  const inspect = paths.inspect ? '\nexport const inspectEmail = createEmailInspector(options)\nexport { emailTemplates }\n' : ''
   return `import { ${imports} } from ${importPath(paths.createEmailRenderer)}
 import styleTable from ${importPath(paths.styleTable)}
 
-export const emailTemplates = Object.freeze({
+const emailTemplates = Object.freeze({
 ${templateEntries(templates)}
 })
 
@@ -67,20 +68,22 @@ export function generateEmailTypes(
   }`
   })
 
-  return `export const emailTemplates: Readonly<{
+  return `// Without this line, every declaration in the file is an export.
+export {}
+
+declare const emailTemplates: Readonly<{
 ${entries.join('\n')}
 }>
 
-export type EmailTemplateName = keyof typeof emailTemplates
 type _EmailProps<Component> = keyof import(${importPath(typePaths.renderedEmail)}).EmailComponentProps<Component> extends never
   ? Record<string, never>
   : import(${importPath(typePaths.renderedEmail)}).EmailComponentProps<Component>
 
 export type EmailTemplateProps = {
-  [Name in EmailTemplateName]: _EmailProps<Awaited<ReturnType<(typeof emailTemplates)[Name]['component']>>['default']>
+  [Name in keyof typeof emailTemplates]: _EmailProps<Awaited<ReturnType<(typeof emailTemplates)[Name]['component']>>['default']>
 }
 
-export function renderEmail<Name extends EmailTemplateName>(
+export function renderEmail<Name extends keyof EmailTemplateProps>(
   name: Name,
   ...args: import(${importPath(typePaths.renderedEmail)}).EmailRenderArgs<EmailTemplateProps[Name]>
 ): Promise<import(${importPath(typePaths.renderedEmail)}).RenderedEmail>
