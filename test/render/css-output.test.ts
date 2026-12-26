@@ -159,6 +159,12 @@ describe('the spelling that most email clients read', () => {
     expect(table.classes['break-words']?.style).toEqual({ 'word-wrap': 'break-word' })
     expect(table.head.map(rule => rule.css)).toEqual(['@media (min-width:640px){.sm_break-words{word-wrap:break-word!important}}'])
   })
+
+  it('keeps the property that an @supports condition asks for', async () => {
+    expect((await createStyleTable(['supports-[overflow-wrap:anywhere]:hidden'])).head.map(rule => rule.css)).toEqual([
+      '@supports (overflow-wrap:anywhere){.supports-overflow-wrap_anywhere_hidden{display:none!important}}',
+    ])
+  })
 })
 
 // Email clients read a nested at-rule poorly, so stacked variants share one condition.
