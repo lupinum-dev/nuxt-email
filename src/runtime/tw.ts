@@ -58,11 +58,19 @@ export function createStyleLookup(table: StyleTable): StyleLookup {
   return new Map(Object.entries(table.classes).map(([name, entry], order) => [name, { ...entry, order }]))
 }
 
+const IMPORTANT = /\s*!important$/
+
+function isImportant(value: unknown): boolean {
+  return typeof value === 'string' && IMPORTANT.test(value)
+}
+
 /**
  * Set a declaration as the last one, as a later rule would win in a browser: a repeated
- * key moves to the end, so it stays after a shorthand set in between.
+ * key moves to the end, so it stays after a shorthand set in between. An important value
+ * loses only to a later important one.
  */
 function assign(style: Record<string, unknown>, property: string, value: unknown): void {
+  if (isImportant(style[property]) && !isImportant(value)) return
   if (property in style) Reflect.deleteProperty(style, property)
   style[property] = value
 }
@@ -122,7 +130,6 @@ function camelizeKey(key: string): string {
 interface DecorationKeys { shorthand: string, line: string }
 const KEBAB_DECORATION: DecorationKeys = { shorthand: 'text-decoration', line: 'text-decoration-line' }
 const CAMEL_DECORATION: DecorationKeys = { shorthand: 'textDecoration', line: 'textDecorationLine' }
-const IMPORTANT = /\s*!important$/
 
 /**
  * Outlook on Windows reads `text-decoration` but not `text-decoration-line`, which Tailwind's

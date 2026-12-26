@@ -147,6 +147,9 @@ describe('declaration order', () => {
     ['p-4 pl-2', '', 'padding:16px;padding-left:8px;'],
     ['border-dashed border', '', 'border-width:1px;border-style:dashed;'],
     ['p-4 pl-2', ' style="padding:0"', 'padding-left:8px;padding:0;'],
+    // An important class beats a later class and the `style` attribute.
+    ['p-4 p-2!', '', 'padding:8px!important;'],
+    ['p-2!', ' style="padding:32px"', 'padding:8px!important;'],
     // Outlook on Windows reads only `text-decoration`. The line comes first as the shorthand, so
     // the color after it still applies; an important line stays too, or it would beat the color.
     ['text-sm decoration-red-500 underline', '', 'text-decoration:underline;font-size:14px;line-height:1.4285714285714286;text-decoration-color:#fb2c36;'],
@@ -159,6 +162,22 @@ describe('declaration order', () => {
     const { renderEmail } = await buildEmails(target)
     expect((await renderEmail('order')).html).toContain(`<div style="${expected}">A</div>`)
   })
+})
+
+// The Outlook spacer needs the padding as a number, so the button has to read an important class too.
+it('uses an important padding class of EButton in both of its forms', async () => {
+  const target = await writeTemplates('button-important', {
+    'order.vue': '<template><EEmail subject="Order" lang="en"><EButton href="https://example.com" class="p-1! px-8">Go</EButton></EEmail></template>\n',
+    'side.vue': '<template><EEmail subject="Side" lang="en"><EButton href="https://example.com" class="p-4! pl-2!">Go</EButton></EEmail></template>\n',
+  })
+  const { renderEmail } = await buildEmails(target)
+  const { html } = await renderEmail('order')
+  expect(html).toContain('padding-left:4px')
+  expect(html).toContain('mso-text-raise:6px')
+  // The link must not keep a shorthand that beats the resolved sides.
+  const link = (await renderEmail('side')).html.match(/<a [^>]*>/)![0]
+  expect(link).toContain('padding-left:8px')
+  expect(link).not.toMatch(/padding:|!important/)
 })
 
 // EButton reads camelCase style keys for its Outlook padding; a kebab-case tag must get them too.

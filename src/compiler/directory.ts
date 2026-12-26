@@ -1,8 +1,13 @@
 import { dirname, isAbsolute, relative, resolve } from 'node:path'
 
+/** `child` relative to `parent` with forward slashes, or undefined outside it. A name such as `..generated` is inside. */
+export function relativeInside(parent: string, child: string): string | undefined {
+  const path = relative(parent, child).replaceAll('\\', '/')
+  return path === '..' || path.startsWith('../') || isAbsolute(path) ? undefined : path
+}
+
 export function contains(parent: string, child: string): boolean {
-  const path = relative(parent, child)
-  return path === '' || (!path.startsWith('..') && !isAbsolute(path))
+  return relativeInside(parent, child) !== undefined
 }
 
 /** The absolute root and email directory; `templatesDir` must stay inside `rootDir`. */

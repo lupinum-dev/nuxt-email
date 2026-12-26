@@ -1,5 +1,6 @@
-import { isAbsolute, relative, sep } from 'node:path'
+import { sep } from 'node:path'
 import { resolveFiles } from '@nuxt/kit'
+import { relativeInside } from '../compiler/directory'
 import { EmailTemplateDiscoveryError } from './discovery-errors'
 
 export interface DiscoveredEmailTemplate {
@@ -22,8 +23,8 @@ export function templatesFromSourcePaths(
 ): DiscoveredEmailTemplate[] {
   // A name is the path relative to the email directory, so two files cannot share one.
   return sourcePaths.map((sourcePath) => {
-    const relativePath = normalizeSeparators(relative(emailDirectory, sourcePath))
-    if (relativePath.startsWith('../') || relativePath === '..' || isAbsolute(relativePath)) {
+    const relativePath = relativeInside(emailDirectory, sourcePath)
+    if (relativePath === undefined) {
       throw new EmailTemplateDiscoveryError(sourcePath, new TypeError('Template path is outside app/emails'))
     }
 
