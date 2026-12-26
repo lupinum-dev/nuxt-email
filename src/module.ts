@@ -1,4 +1,4 @@
-import { isAbsolute, relative, resolve } from 'node:path'
+import { isAbsolute, resolve } from 'node:path'
 import {
   addServerImports,
   addServerHandler,
@@ -10,6 +10,7 @@ import {
   useNitro,
 } from '@nuxt/kit'
 import { compileEmailDirectory } from './compiler/build-templates'
+import { relativeInside } from './compiler/directory'
 import { attachPreviewFixtures } from './dev-preview/fixtures'
 import { EMAIL_TAGS } from './runtime/components/email-tags'
 import { discoverEmailTemplates } from './template-registry/discovery'
@@ -68,10 +69,8 @@ function previewURL(baseURL: string): string {
 function relativeEmailPath(emailDirectory: string, path: string, roots: string[]): string | undefined {
   const candidates = isAbsolute(path) ? [path] : roots.map(root => resolve(root, path))
   for (const candidate of candidates) {
-    const relativePath = relative(emailDirectory, candidate).replaceAll('\\', '/')
-    if (relativePath !== '..' && !relativePath.startsWith('../') && !isAbsolute(relativePath)) {
-      return relativePath
-    }
+    const relativePath = relativeInside(emailDirectory, candidate)
+    if (relativePath !== undefined) return relativePath
   }
 }
 

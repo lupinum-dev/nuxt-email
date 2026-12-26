@@ -90,7 +90,7 @@ export function renderPortedErrors(area: string, cases: PortedErrorCase[], files
   return async (entry: PortedErrorCase) => {
     const error = await renderEmail(entry.name, entry.props).catch((value: unknown) => value)
     expect(error).toBeInstanceOf(EmailRenderError)
-    expect(error).toMatchObject({ message: `Failed to render email template ${entry.name}`, templateName: entry.name })
+    expect(error).toMatchObject({ message: `Failed to render email template ${entry.name}: ${entry.cause}`, templateName: entry.name })
     expect(((error as EmailRenderError).cause as Error).message).toBe(entry.cause)
   }
 }

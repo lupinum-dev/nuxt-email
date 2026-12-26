@@ -2,6 +2,8 @@ import type { EmailStyle } from './style'
 
 type PaddingValue = unknown
 
+const IMPORTANT = /\s*!important$/
+
 interface ParsedPadding {
   paddingTop: number | undefined
   paddingRight: number | undefined
@@ -114,7 +116,14 @@ export function parseButtonPadding(style: EmailStyle): ParsedPadding {
   let paddingBottom: PaddingValue
   let paddingLeft: PaddingValue
 
-  for (const [property, value] of Object.entries(style)) {
+  // An important value wins from any position, as in a browser: read those last, without the suffix.
+  const declarations = Object.entries(style)
+  const important = declarations.filter(([, value]) => typeof value === 'string' && IMPORTANT.test(value))
+  const ordered = [
+    ...declarations.filter(declaration => !important.includes(declaration)),
+    ...important.map(([property, value]) => [property, String(value).replace(IMPORTANT, '')] as const),
+  ]
+  for (const [property, value] of ordered) {
     if (property === 'padding') {
       ({ paddingTop, paddingRight, paddingBottom, paddingLeft } = expandPadding(value))
     }

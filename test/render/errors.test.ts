@@ -43,7 +43,7 @@ describe('renderEmail errors', () => {
   ])('%s', async (_case, name, props, causeType, causeMessage) => {
     const error = await renderEmail(name, props as Record<string, unknown>).catch((value: unknown) => value)
     expect(error).toBeInstanceOf(EmailRenderError)
-    expect(error).toMatchObject({ message: `Failed to render email template ${name}`, templateName: name })
+    expect(error).toMatchObject({ message: `Failed to render email template ${name}: ${causeMessage}`, templateName: name })
     const cause = (error as EmailRenderError).cause
     expect(cause).toBeInstanceOf(causeType)
     expect((cause as Error).message).toBe(causeMessage)
