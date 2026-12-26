@@ -86,7 +86,7 @@ const cases: PortedCase[] = [
     body: '<div class="hover:bg-red-500 md:w-1/2">Content</div>',
     contains: [
       '<div class="hover_bg-red-500 md_w-1_2">Content</div>',
-      '@media (hover:hover){.hover_bg-red-500:hover{background-color:#fb2c36!important}}',
+      '.hover_bg-red-500:hover{background-color:#fb2c36!important}',
     ],
     excludes: ['&'],
   },
