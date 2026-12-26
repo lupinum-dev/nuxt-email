@@ -145,10 +145,27 @@ describe('classes that set only custom properties', () => {
   })
 })
 
+// Syntax that one large client drops although it supports the effect, by https://www.caniemail.com.
+describe('the spelling that most email clients read', () => {
+  it('writes hover: without @media (hover:hover), which Gmail and Yahoo drop', async () => {
+    expect((await createStyleTable(['hover:bg-red-500'])).head.map(rule => rule.css)).toEqual([
+      '.hover_bg-red-500:hover{background-color:#fb2c36!important}',
+    ])
+  })
+
+  it('writes word-wrap, not overflow-wrap, which Gmail and Outlook.com do not read', async () => {
+    const table = await createStyleTable(['wrap-break-word', 'break-words', 'sm:break-words'])
+    expect(table.classes['wrap-break-word']?.style).toEqual({ 'word-wrap': 'break-word' })
+    expect(table.classes['break-words']?.style).toEqual({ 'word-wrap': 'break-word' })
+    expect(table.head.map(rule => rule.css)).toEqual(['@media (min-width:640px){.sm_break-words{word-wrap:break-word!important}}'])
+  })
+})
+
 // Email clients read a nested at-rule poorly, so stacked variants share one condition.
 describe('stacked media variants', () => {
   it.each([
-    ['sm:hover:bg-red-500', '@media (min-width:640px) and (hover:hover){.sm_hover_bg-red-500:hover{background-color:#fb2c36!important}}'],
+    ['sm:hover:bg-red-500', '@media (min-width:640px){.sm_hover_bg-red-500:hover{background-color:#fb2c36!important}}'],
+    ['sm:motion-reduce:hidden', '@media (min-width:640px) and (prefers-reduced-motion:reduce){.sm_motion-reduce_hidden{display:none!important}}'],
     ['md:dark:text-white', '@media (min-width:768px) and (prefers-color-scheme:dark){.md_dark_text-white{color:#fff!important}}'],
     ['sm:print:hidden', '@media print and (min-width:640px){.sm_print_hidden{display:none!important}}'],
   ])('writes %s with one @media', async (utility, css) => {

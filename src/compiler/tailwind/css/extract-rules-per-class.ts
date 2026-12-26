@@ -27,8 +27,8 @@ function joinMedia(outer: string, inner: string): string | undefined {
 }
 
 /**
- * Join consecutive `@media` wrappers into one condition (`sm:hover:` gives
- * `(min-width:640px) and (hover:hover)`): email clients read a nested at-rule poorly.
+ * Join consecutive `@media` wrappers into one condition (`sm:motion-reduce:` gives
+ * `(min-width:640px) and (prefers-reduced-motion:reduce)`): email clients read a nested at-rule poorly.
  */
 function mergeMediaWrappers(atRules: readonly Atrule[]): Pick<Atrule, 'name' | 'prelude'>[] {
   const merged: Pick<Atrule, 'name' | 'prelude'>[] = []

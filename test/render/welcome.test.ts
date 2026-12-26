@@ -43,7 +43,7 @@ describe('welcome email on the build-time Tailwind path', () => {
 
   it('emits only the head rules of used classes and keeps their residual class', () => {
     expect(element(/<style>.*?<\/style>/)).toBe(
-      '<style>@media (hover:hover){.hover_bg-blue-700:hover{background-color:#1447e6!important}}'
+      '<style>.hover_bg-blue-700:hover{background-color:#1447e6!important}'
       + '@media (min-width:640px){.sm_text-lg{font-size:18px!important;line-height:1.5555555555555556!important}}</style>',
     )
     expect(element(/<p class="sm_text-lg"[^>]*>/)).toContain('font-size:14px;line-height:24px;color:#45556c;')

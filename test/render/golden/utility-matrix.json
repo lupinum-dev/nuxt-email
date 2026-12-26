@@ -719,7 +719,7 @@
     },
     "break-words": {
       "style": {
-        "overflow-wrap": "break-word"
+        "word-wrap": "break-word"
       }
     },
     "whitespace-nowrap": {
@@ -1001,7 +1001,7 @@
       "classes": [
         "group-hover:text-red-500"
       ],
-      "css": "@media (hover:hover){.group-hover_text-red-500:is(:where(.group):hover *){color:#fb2c36!important}}"
+      "css": ".group-hover_text-red-500:is(:where(.group):hover *){color:#fb2c36!important}"
     },
     {
       "classes": [
@@ -1025,13 +1025,13 @@
       "classes": [
         "hover:bg-blue-700"
       ],
-      "css": "@media (hover:hover){.hover_bg-blue-700:hover{background-color:#1447e6!important}}"
+      "css": ".hover_bg-blue-700:hover{background-color:#1447e6!important}"
     },
     {
       "classes": [
         "hover:underline"
       ],
-      "css": "@media (hover:hover){.hover_underline:hover{text-decoration-line:underline!important}}"
+      "css": ".hover_underline:hover{text-decoration-line:underline!important}"
     },
     {
       "classes": [
@@ -1067,7 +1067,7 @@
       "classes": [
         "sm:hover:bg-red-500"
       ],
-      "css": "@media (min-width:640px) and (hover:hover){.sm_hover_bg-red-500:hover{background-color:#fb2c36!important}}"
+      "css": "@media (min-width:640px){.sm_hover_bg-red-500:hover{background-color:#fb2c36!important}}"
     },
     {
       "classes": [

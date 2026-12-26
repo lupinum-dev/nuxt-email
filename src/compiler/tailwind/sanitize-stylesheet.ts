@@ -75,6 +75,8 @@ export function sanitizeStyleSheet(css: string): StyleSheet {
   walk(output, {
     enter(node: CssNode, item: ListItem<CssNode>, list: List<CssNode>) {
       if (node.type === 'Declaration') {
+        // The same property under its first name, the only one that Gmail and Outlook.com read.
+        if (node.property === 'overflow-wrap') node.property = 'word-wrap'
         const physical = physicalDeclarations(node)
         if (physical !== undefined) {
           for (const declaration of physical) list.insertData(declaration, item)

@@ -78,7 +78,7 @@ describe('createTailwindEngine()', () => {
 
     // They are unnested, written with min-/max- media features, !important-ed, with sanitized selectors.
     expect(headCss(result)).toBe(
-      '@media (hover:hover){.hover_underline:hover{text-decoration-line:underline!important}}'
+      '.hover_underline:hover{text-decoration-line:underline!important}'
       + '@media (min-width:640px){.sm_px-4{padding-left:16px!important;padding-right:16px!important}}',
     )
     expect(headCss(result)).not.toContain('&')
@@ -194,8 +194,8 @@ describe('createTailwindEngine()', () => {
     const result = engine.computeStyles(['hover:underline', 'sm:hover:underline'])
 
     expect(headCss(result)).toBe(
-      '@media (hover:hover){.hover_underline:hover{text-decoration-line:underline!important}}'
-      + '@media (min-width:640px) and (hover:hover){.sm_hover_underline:hover{text-decoration-line:underline!important}}',
+      '.hover_underline:hover{text-decoration-line:underline!important}'
+      + '@media (min-width:640px){.sm_hover_underline:hover{text-decoration-line:underline!important}}',
     )
     expect(headCss(result)).not.toContain('&')
   })
